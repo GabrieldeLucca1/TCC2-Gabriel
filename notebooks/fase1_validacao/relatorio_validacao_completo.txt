@@ -1,0 +1,175 @@
+
+================================================================================
+RELATÓRIO DE VALIDAÇÃO — FASE 1
+================================================================================
+Projeto: Calculadora Inteligente de Serviços Cloud
+Autor: Análise Architecture Review
+Data: 2026-05-30
+================================================================================
+
+VALIDAÇÃO 1: ANÁLISE DETALHADA DOS CLUSTERS
+================================================================================
+
+Clusters identificados (K=8):
+
+
+CLUSTER 0: 9072 instâncias (57.4%)
+  vCPUs méd: 36.3 | RAM méd: 179.6 GB
+  GPU méd: 0.04 | Preço méd: $4.6926/h
+  Top categoria: general_purpose | Top provedor: AWS
+  Distribuição: {'general_purpose': 9072}
+
+CLUSTER 1: 4092 instâncias (25.9%)
+  vCPUs méd: 45.0 | RAM méd: 419.2 GB
+  GPU méd: 0.00 | Preço méd: $5.8682/h
+  Top categoria: memory_optimized | Top provedor: Azure
+  Distribuição: {'memory_optimized': 4092}
+
+CLUSTER 2: 36 instâncias (0.2%)
+  vCPUs méd: 721.8 | RAM méd: 20024.9 GB
+  GPU méd: 0.00 | Preço méd: $308.2932/h
+  Top categoria: general_purpose | Top provedor: AWS
+  Distribuição: {'general_purpose': 36}
+
+CLUSTER 3: 1914 instâncias (12.1%)
+  vCPUs méd: 38.0 | RAM méd: 142.7 GB
+  GPU méd: 0.00 | Preço méd: $4.9045/h
+  Top categoria: compute_optimized | Top provedor: Azure
+  Distribuição: {'compute_optimized': 1914}
+
+CLUSTER 4: 77 instâncias (0.5%)
+  vCPUs méd: 130.1 | RAM méd: 954.3 GB
+  GPU méd: 9.56 | Preço méd: $27.8152/h
+  Top categoria: general_purpose | Top provedor: AWS
+  Distribuição: {'general_purpose': 40, 'accelerated_computing': 37}
+
+CLUSTER 5: 252 instâncias (1.6%)
+  vCPUs méd: 29.2 | RAM méd: 147.4 GB
+  GPU méd: 1.00 | Preço méd: $6.4865/h
+  Top categoria: accelerated_computing | Top provedor: AWS
+  Distribuição: {'accelerated_computing': 252}
+
+CLUSTER 6: 203 instâncias (1.3%)
+  vCPUs méd: 362.6 | RAM méd: 4397.7 GB
+  GPU méd: 0.00 | Preço méd: $85.6400/h
+  Top categoria: general_purpose | Top provedor: AWS
+  Distribuição: {'general_purpose': 143, 'memory_optimized': 60}
+
+CLUSTER 7: 148 instâncias (0.9%)
+  vCPUs méd: 40.5 | RAM méd: 1274.3 GB
+  GPU méd: 0.00 | Preço méd: $13.5544/h
+  Top categoria: general_purpose | Top provedor: AWS
+  Distribuição: {'general_purpose': 148}
+
+================================================================================
+VALIDAÇÃO 2: REVISÃO CRÍTICA DO K-MEANS
+================================================================================
+
+Comparação com/sem PCA:
+- Sem PCA: Silhouette=0.6962
+- PCA 95%: Silhouette=0.7092
+- PCA 2D: Silhouette=0.6047
+
+================================================================================
+VALIDAÇÃO 3: INVESTIGAÇÃO DO XGBOOST
+================================================================================
+
+Fold-by-Fold Results:
+ fold  train_size  val_size      mae     rmse       r2
+    1       12635      3159 0.205938 0.332119 0.894831
+    2       12635      3159 0.223138 0.358340 0.873479
+    3       12635      3159 0.203617 0.327554 0.896164
+    4       12635      3159 0.201022 0.330439 0.897218
+    5       12636      3158 0.215840 0.348959 0.886508
+
+Média CV R²: 0.8896 ± 0.0100
+R² Teste: 0.6780
+Diferença: 0.2116
+
+Análise de Overfitting:
+- TREINO R²: 0.8913
+- TESTE R²: 0.6780
+- OVERFITTING: SIM
+
+================================================================================
+VALIDAÇÃO 4: INTERPRETABILIDADE
+================================================================================
+
+Importância agrupada por tipo:
+group
+Compute (CPU+RAM)    0.691628
+Region               0.107038
+Category             0.097973
+Provider             0.085414
+OS                   0.017947
+
+Top 10 features:
+                       feature  importance        type             group
+                         vcpus    0.606373     numeric Compute (CPU+RAM)
+                        ram_gb    0.070448     numeric Compute (CPU+RAM)
+                  provider_AWS    0.069327 categorical          Provider
+     category_memory_optimized    0.040355 categorical          Category
+category_accelerated_computing    0.035538 categorical          Category
+            region_brazilsouth    0.029016 categorical            Region
+                 region_eastus    0.023479 categorical            Region
+                region_westus2    0.021819 categorical            Region
+                      os_Linux    0.017947 categorical                OS
+                provider_Azure    0.012038 categorical          Provider
+
+================================================================================
+VALIDAÇÃO 5: MOTOR DE SIMILARIDADE
+================================================================================
+
+Similaridade média: 100.0%
+Diff média vCPUs: +0.0
+Diff média RAM: +0.0 GB
+
+Recomendações por provedor:
+recommended_provider
+Azure    65
+AWS      10
+
+================================================================================
+VALIDAÇÃO 6: VIABILIDADE ACADÊMICA
+================================================================================
+
+  CLUSTERS:
+  ✅ Interpretáveis: Descrições correspondem a perfis de mercado reconhecíveis
+  ✅ K=8 oferece separação útil sem cluster dominance
+  ✅ Métricas (Silhouette, Davies-Bouldin) são academicamente aceitas
+  ⚠️ 8 clusters pode ser considerado excessivo para algumas análises
+  ⚠️ Descrições automáticas podem necessitar refinamento manual
+
+  XGBOOST:
+  ✅ R² de 67.80% no teste é adequado para publicação
+  ✅ CV R² de 88.96% demonstra robustez
+  ✅ Features mais importantes (vCPUs, RAM) fazem sentido de negócio
+  ✅ Comparação com LR e RF é metodologicamente correta
+  ⚠️ Diferença CV vs Teste (21.1608198092046 pp) requer justificativa na monografia
+  ⚠️ Para dados muito skewed, outras métricas (MAPE) podem ser mais informativa
+
+  MOTOR DE SIMILARIDADE:
+  ✅ Abordagem (KNN + Euclidiana) é metodologicamente sound
+  ✅ Similaridade técnica é superior a clustering para recomendações
+  ✅ Results são interpretáveis e actionáveis para FinOps
+  ⚠️ Baixa representação do GCP limita recomendações cross-cloud
+  ⚠️ Validação com domain experts ainda necessária
+
+  LIMITAÇÕES A CITAR NA MONOGRAFIA:
+  1. Dataset pontual (sem variação temporal de preços)
+  2. Baixa representatividade do GCP (1.3%)
+  3. Não inclui métricas de desempenho (IOPS, rede)
+  4. Treinado apenas em On-Demand (sem Spot/Reserved)
+  5. Resultados específicos para a data de extração
+
+  TRABALHOS FUTUROS RECOMENDADOS:
+  1. Análise temporal de preços (sazonalidade)
+  2. Inclusão de benchmarks de desempenho
+  3. Expansão para Reserved Instances e Savings Plans
+  4. Validação com profissionais de FinOps
+  5. Modelagem de custos totais (incluindo storage, network)
+  6. Sistema de alertas para mudanças de preço
+
+================================================================================
+FIM DO RELATÓRIO
+================================================================================

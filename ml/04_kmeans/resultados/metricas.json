@@ -1,0 +1,13 @@
+{
+  "algoritmo": "K-Means",
+  "n_amostras": 16310,
+  "k_min": 2,
+  "k_max": 20,
+  "k_destaque": 10,
+  "melhor_k_silhouette": 2,
+  "melhor_silhouette": 0.8444754419643026,
+  "melhor_k_davies_bouldin": 20,
+  "melhor_davies_bouldin": 0.6540054277099207,
+  "k10_silhouette": 0.49094048438278,
+  "k10_davies_bouldin": 0.713738487031954
+}

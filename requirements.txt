@@ -1,0 +1,8 @@
+# Dependências mínimas para ETL + experimentos ML
+httpx>=0.27
+pandas>=2.2
+numpy>=1.26
+scikit-learn>=1.5
+matplotlib>=3.8
+python-dotenv>=1.0
+xgboost>=2.0

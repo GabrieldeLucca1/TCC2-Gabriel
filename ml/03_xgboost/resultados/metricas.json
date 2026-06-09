@@ -1,0 +1,100 @@
+{
+  "algoritmo": "XGBoost",
+  "target": "price_per_hour_usd",
+  "n_amostras": 16310,
+  "n_treino": 13048,
+  "n_teste": 3262,
+  "treino": {
+    "mae": 0.6385598967825757,
+    "rmse": 1.9011438033727845,
+    "r2": 0.9799773442970509
+  },
+  "teste": {
+    "mae": 0.7490123024506951,
+    "rmse": 2.8900235380018073,
+    "r2": 0.9641884463682906
+  },
+  "validacao_cruzada": {
+    "r2_media": 0.9435014342983152,
+    "r2_std": 0.026277561234786615,
+    "r2_por_dobra": [
+      0.9599223669718202,
+      0.9707505035940608,
+      0.9564354350348224,
+      0.8968814448097406,
+      0.9335174210811314
+    ]
+  },
+  "importancia_top15": [
+    {
+      "feature": "ram_gb",
+      "pct": 35.35
+    },
+    {
+      "feature": "vcpus",
+      "pct": 28.28
+    },
+    {
+      "feature": "region_brazilsouth",
+      "pct": 4.11
+    },
+    {
+      "feature": "category_gpu_optimized",
+      "pct": 3.57
+    },
+    {
+      "feature": "provider_AWS",
+      "pct": 3.41
+    },
+    {
+      "feature": "ram_per_vcpu",
+      "pct": 3.09
+    },
+    {
+      "feature": "category_accelerated_computing",
+      "pct": 2.61
+    },
+    {
+      "feature": "gpu_count",
+      "pct": 2.51
+    },
+    {
+      "feature": "region_sa-east-1",
+      "pct": 1.86
+    },
+    {
+      "feature": "region_westeurope",
+      "pct": 1.61
+    },
+    {
+      "feature": "os_Windows",
+      "pct": 1.49
+    },
+    {
+      "feature": "category_compute_optimized",
+      "pct": 1.45
+    },
+    {
+      "feature": "region_westus2",
+      "pct": 1.37
+    },
+    {
+      "feature": "region_eastus",
+      "pct": 1.36
+    },
+    {
+      "feature": "provider_Azure",
+      "pct": 1.22
+    }
+  ],
+  "r2_por_provedor_teste": {
+    "AWS": 0.9898128196369282,
+    "Azure": 0.8567899971926158,
+    "GCP": 0.9694997612783054
+  },
+  "n_teste_por_provedor": {
+    "AWS": 1361,
+    "Azure": 1758,
+    "GCP": 143
+  }
+}

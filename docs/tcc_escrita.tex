@@ -1,0 +1,2133 @@
+    %
+    % Notas gerais: primeiro escrever a palavra primeiro e dps abreviatura
+    %
+    % ==============================================================================
+    % TCC - Gabriel De Lucca - UFSCar
+    % Calculadora Inteligente de Serviços Cloud
+    % Formato: abnTeX2 (ABNT para LaTeX)
+    % ==============================================================================
+    \documentclass[
+        12pt,
+        openright,
+        oneside,
+        a4paper,
+        english,
+        brazil
+    ]{abntex2}
+    
+    % --- Pacotes ---
+    \usepackage[utf8]{inputenc}
+    \usepackage[T1]{fontenc}
+    \usepackage{lmodern}
+    \usepackage{amsmath,amssymb}
+    \usepackage{graphicx}
+    \usepackage{booktabs}
+    \usepackage{tabularx}
+    \usepackage{multirow}
+    \usepackage{listings}
+    \usepackage{xcolor}
+    \usepackage{hyperref}
+    \usepackage{tikz}
+    \usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, calc}
+    \usepackage{pgfplots}
+    \pgfplotsset{compat=1.18}
+    \usepackage{float}
+    \usepackage{microtype}
+    \usepackage{enumitem}
+    \usepackage{longtable}
+    \usepackage{subcaption}
+    
+    % --- Caminho das figuras ---
+    \graphicspath{{figuras/}}
+    
+    % --- Configuração de código-fonte ---
+    \definecolor{codebg}{RGB}{248,248,248}
+    \definecolor{codegreen}{RGB}{40,160,40}
+    \definecolor{codegray}{RGB}{128,128,128}
+    \definecolor{codeblue}{RGB}{40,40,200}
+    \definecolor{awsorange}{RGB}{255,153,0}
+    \definecolor{azureblue}{RGB}{0,120,212}
+    \definecolor{gcpgreen}{RGB}{52,168,83}
+    
+    \lstset{
+        backgroundcolor=\color{codebg},
+        basicstyle=\ttfamily\footnotesize,
+        breaklines=true,
+        captionpos=b,
+        commentstyle=\color{codegreen},
+        keywordstyle=\color{codeblue}\bfseries,
+        stringstyle=\color{codegray},
+        frame=single,
+        rulecolor=\color{codegray!30},
+        numbers=left,
+        numberstyle=\tiny\color{codegray},
+        numbersep=8pt,
+        tabsize=4,
+        showstringspaces=false,
+    }
+    
+    % --- Dados da capa ---
+    \titulo{Construção de uma base unificada multi-cloud para comparação e análise de preços de instâncias On-Demand com aprendizado de máquina}
+    \autor{Gabriel De Lucca}
+    \local{São Carlos -- SP}
+    \data{2026}
+    \orientador{Prof. Dr. Hélio Crestana Guardia}
+    \instituicao{%
+        Universidade Federal de São Carlos -- UFSCar
+        \par Centro de Ciências Exatas e de Tecnologia
+        \par Departamento de Computação
+        \par Curso de Engenharia de Computação
+    }
+    \tipotrabalho{Trabalho de Conclusão de Curso}
+    \preambulo{Trabalho de Conclusão de Curso apresentado ao Departamento de Computação da Universidade Federal de São Carlos como requisito parcial para obtenção do título de Engenheiro de Computação, sob orientação do Prof. Dr. Hélio Crestana Guardia.}
+    
+    % --- Início do documento ---
+    \begin{document}
+    
+    \selectlanguage{brazil}
+    \frenchspacing
+    
+    % ==============================================================================
+    % PRÉ-TEXTUAIS
+    % ==============================================================================
+    
+    \imprimircapa
+    \imprimirfolhaderosto
+    
+    \begin{resumo}
+    
+    A comparação de custos entre máquinas virtuais em ambientes multi-cloud é uma
+    tarefa complexa devido à heterogeneidade dos catálogos, das nomenclaturas, dos
+    modelos de precificação e das APIs disponibilizadas pelos provedores. Essa
+    fragmentação dificulta a identificação de instâncias tecnicamente equivalentes e
+    a avaliação objetiva do custo-benefício entre ofertas de AWS, Azure e Google
+    Cloud Platform (GCP). Este trabalho apresenta uma solução para coleta,
+    normalização e análise de preços de instâncias de máquinas virtuais, combinando
+    engenharia de dados e aprendizado de máquina para apoiar decisões de comparação
+    e seleção de recursos em nuvem.
+    
+    A solução desenvolvida contempla um pipeline ETL multi-cloud capaz de extrair
+    dados públicos de precificação e especificações técnicas, transformar estruturas
+    heterogêneas em um esquema comum e consolidá-las em uma base relacional
+    unificada. A base final reuniu 32.994 registros de instâncias On-Demand e Spot,
+    sendo 15.794 instâncias On-Demand utilizadas nos experimentos de modelagem.
+    Sobre esse subconjunto foram avaliadas duas abordagens complementares. A primeira
+    utiliza técnicas de clusterização para identificar perfis técnicos semelhantes
+    entre instâncias. A segunda emprega modelos de regressão para estimar o preço
+    horário das máquinas virtuais. Na etapa de clusterização foram comparados os
+    algoritmos K-Means e Gaussian Mixture Model (GMM), sendo o K-Means selecionado
+    por apresentar melhor qualidade de agrupamento. Na etapa de regressão foram avaliados os modelos de Regressão Linear, Random
+    Forest e XGBoost, com melhor desempenho marginal para o XGBoost.
+    
+    A partir das estimativas produzidas pelo modelo de regressão selecionado foi
+    definido o indicador de custo-benefício, que relaciona o preço observado de
+    uma instância ao preço previsto para sua configuração. Esse indicador permite
+    avaliar se uma instância se encontra potencialmente abaixo, próxima ou acima do padrão de preço aprendido a partir do catálogo, complementando análises baseadas apenas no preço
+    absoluto. A integração entre clusterização, regressão e o custo-benefício foi
+    demonstrada em cenários conceituais voltados à análise de aderência de preços e
+    à busca de alternativas equivalentes entre provedores.
+    
+    A padronização dos catálogos, associada à clusterização de perfis técnicos e à
+    modelagem preditiva de preços, mostrou-se capaz de apoiar análises comparativas
+    em ambientes multi-cloud, fornecendo uma visão unificada das ofertas
+    disponíveis. 
+    
+    \vspace{\onelineskip}
+    \noindent\textbf{Palavras-chave}: computação em nuvem; multi-cloud; ETL;
+    máquinas virtuais; aprendizado de máquina; clusterização; regressão; FinOps.
+    
+    \end{resumo}
+    
+    
+    % --- Abstract ---
+    \begin{resumo}[Abstract]
+    
+    Comparing virtual machine costs across multi-cloud environments is a challenging
+    task due to differences in service catalogs, naming conventions, pricing models,
+    and APIs provided by cloud vendors. This heterogeneity makes it difficult to
+    identify technically equivalent instances and to objectively assess cost-benefit
+    relationships among offerings from AWS, Azure, and Google Cloud Platform (GCP).
+    This work presents a solution for collecting, normalizing, and analyzing virtual
+    machine pricing data by combining data engineering and machine learning
+    techniques to support cloud resource comparison and selection.
+    
+    The proposed solution includes a multi-cloud ETL pipeline capable of extracting
+    public pricing and technical specification data, transforming heterogeneous
+    structures into a common schema, and consolidating them into a unified
+    relational database. The resulting dataset contains 32,994 records of On-Demand
+    and Spot instances, of which 15,794 On-Demand instances were used in the
+    modeling experiments. Two complementary approaches were evaluated on this
+    subset. The first applies clustering techniques to identify groups of
+    technically similar instances. The second employs regression models to estimate
+    hourly virtual machine prices. During the clustering stage, K-Means and Gaussian
+    Mixture Model (GMM) were compared, with K-Means being selected due to its
+    superior clustering quality. During the regression stage, Linear Regression,
+    Random Forest, and XGBoost models were evaluated, with XGBoost achieving the
+    best overall performance.
+    
+    Based on the predictions generated by the selected regression model, a
+    cost-benefit indicator was defined by relating the observed price of an
+    instance to the price estimated for its configuration. This indicator allows an
+    instance to be assessed as potentially priced below, near, or above the pricing
+    pattern learned from the catalog, complementing analyses based solely on
+    absolute price values. The integration of clustering, regression, and the
+    cost-benefit indicator was demonstrated through conceptual scenarios focused on
+    price adherence analysis and the identification of equivalent alternatives
+    across cloud providers.
+    
+    The results show that catalog standardization, combined with technical profile
+    clustering and predictive price modeling, can support comparative analyses in
+    multi-cloud environments by providing a unified view of available offerings.
+    
+    \vspace{\onelineskip}
+    \noindent\textbf{Keywords}: cloud computing; multi-cloud; ETL; virtual machines;
+    machine learning; clustering; regression; FinOps.
+    
+    \end{resumo}
+    
+    % --- Sumário ---
+    \pdfbookmark[0]{\contentsname}{toc}
+    \tableofcontents*
+    \cleardoublepage
+    
+    \pdfbookmark[0]{\listfigurename}{lof}
+    \listoffigures*
+    \cleardoublepage
+    
+    \pdfbookmark[0]{\listtablename}{lot}
+    \listoftables*
+    \cleardoublepage
+    
+    % --- Lista de abreviaturas e siglas ---
+    \begin{siglas}
+        \item[API] \textit{Application Programming Interface}
+        \item[AWS] \textit{Amazon Web Services}
+        \item[ETL] \textit{Extract, Transform, Load}
+        \item[FinOps] \textit{Cloud Financial Operations}
+        \item[FOCUS] \textit{FinOps Open Cost and Usage Specification}
+        \item[GMM] \textit{Gaussian Mixture Model}
+        \item[GPU] \textit{Graphics Processing Unit}
+        \item[IaaS] \textit{Infrastructure as a Service}
+        \item[JSON] \textit{JavaScript Object Notation}
+        \item[MAE] \textit{Mean Absolute Error}
+        \item[ML] \textit{Machine Learning}
+        \item[OData] \textit{Open Data Protocol}
+        \item[PaaS] \textit{Platform as a Service}
+        \item[RAM] {Random Access Memory}
+        \item[RF] \textit{Random Forest}
+        \item[RMSE] \textit{Root Mean Squared Error}
+        \item[SaaS] \textit{Software as a Service}
+        \item[SKU] \textit{Stock Keeping Unit}
+        \item[SO] Sistema Operacional
+        \item[vCPU] \textit{Virtual Central Processing Unit}
+        \item[VM] {Virtual Machine}
+        \item[VR] \textit{Value Ratio}
+        \item[XGBoost] \textit{eXtreme Gradient Boosting}
+    \end{siglas}
+    \cleardoublepage
+    
+    % ==============================================================================
+    % TEXTUAIS
+    % ==============================================================================
+    \textual
+    
+    % ******************************************************************************
+    % CAPÍTULO 1 — INTRODUÇÃO
+    % ******************************************************************************
+    \chapter{Introdução}
+    \label{chap:intro}
+    
+    \section{Contexto e motivação}
+    
+    A Computação em Nuvem (\textit{Cloud Computing}) se consolidou como um paradigma predominante nas infraestruturas de Tecnologia da Informação nos últimos anos. Esse paradigma permite alugar cargas computacionais sob demanda ao invés de investir em servidores físicos, transformando significativamente a forma como empresas e organizações planejam, implantam e operam suas infraestruturas tecnológicas. De acordo com o relatório da Fortunate Business Insights \cite{fortune-cloud-market}, os gastos globais com serviços de nuvem atingiram 780 bilhões de dólares em 2025 e estão projetados para atingir 900 bilhões de dólares em 2026, sendo esse crescimento derivado de aplicações que envolvem transformações digitais, modelos de inteligência artificial e investimentos contínuos de capital em hiperescalabilidade.
+    
+    
+    No universo de Computação em Nuvem três provedores concentram aproximadamente 70\% do mercado de infraestrutura. Amazon Web Services (AWS) com 30\%, Microsoft Azure com 26\% e Google Cloud Platform (GCP) com 14\% do mercado \cite{crn-cloud-market-2026}.Embora esses três provedores dominem o mercado, existem diferenças significativas entre seus serviços. Essas diferenças abrangem a quantidade e tipos de máquinas disponibilizadas em seus catálogos, modelos de precificação, nomenclatura dos produtos e os mecanismos disponibilizados para consulta de especificações e preços por meio de APIs.
+    
+    Essa diversidade de ofertas torna o processo de seleção de recursos computacionais uma tarefa complexa. Cada provedor disponibiliza centenas ou até milhares de tipos de instâncias de máquinas virtuais, caracterizadas por diferentes combinações de capacidade de processamento, memória RAM, sistemas operacionais suportados, regiões geográficas de implantação e modelos de precificação. Como consequência, empresas, organizações e usuários individuais que desejam comparar especificações técnicas e custos entre múltiplos provedores enfrentam um espaço de busca amplo e heterogêneo. A análise manual dessas alternativas torna-se trabalhosa e suscetível a erros, dificultando a identificação das instâncias que melhor atendem simultaneamente aos requisitos de desempenho, disponibilidade e orçamento.
+    
+    A literatura reconhece a heterogeneidade entre provedores como um dos principais desafios em ambientes multi-cloud. Segundo Elhabbash et al. \cite{elhabbash2018cloudbrokerage}, diferenças em modelos de serviço, mecanismos de precificação, APIs e formatos de representação dificultam a comparação sistemática entre recursos de nuvem e motivam o desenvolvimento de soluções para apoiar em tomadas de decisões. De forma complementar, Di Martino \cite{dimartino2014interoperability} destaca que a ausência de padrões comuns entre provedores compromete a interoperabilidade e a portabilidade de aplicações, uma vez que cada plataforma adota nomenclaturas, estruturas de dados e mecanismos próprios de acesso aos seus serviços.
+    
+    Diante desse contexto, torna-se necessário desenvolver mecanismos capazes de consolidar informações provenientes de múltiplos provedores e apoiar a comparação sistemática entre instâncias com características semelhantes e relações de custo-benefício comparáveis. A utilização de técnicas de integração de dados e aprendizado de máquina permite automatizar parte desse processo, possibilitando a identificação de padrões e relações que dificilmente seriam observados por meio de análises manuais.
+    
+    A primeira camada do projeto consiste em um pipeline de ETL responsável por extrair dados das APIs públicas da AWS, Azure e GCP, transformar as diferentes estruturas de catálogo para um formato comum e armazenar os dados em um banco de dados relacional unificado e padronizado.
+    
+    A segunda camada utiliza técnicas de aprendizado de máquina para analisar as instâncias coletadas sob duas perspectivas complementares. A primeira busca identificar grupos de instâncias com características técnicas semelhantes, independentemente do provedor ao qual pertencem. Para essa tarefa, foram avaliados dois algoritmos de agrupamento não supervisionado, sendo eles K-Means e Gaussian Mixture Model (GMM). A segunda perspectiva concentra-se na modelagem dos preços das instâncias com o objetivo de identificar padrões de precificação. Nesse contexto, foram comparados diferentes algoritmos de regressão, incluindo Regressão Linear, Random Forest e XGBoost.
+    
+    Por fim, a terceira camada combina os resultados produzidos pelos modelos de agrupamento e regressão para apoiar análises comparativas entre provedores. Os agrupamentos permitem identificar instâncias com características técnicas semelhantes e potencialmente adequadas para cenários de uso equivalentes. Em paralelo, os modelos de regressão possibilitam estimar preços esperados a partir das características técnicas das instâncias, permitindo avaliar se os valores praticados estão alinhados aos padrões observados no conjunto de dados. Em conjunto, essas informações fornecem subsídios para a comparação de alternativas entre provedores e para a análise de custo-benefício em diferentes cenários de utilização.
+    
+    %checar se faz sentido o ultimo paragrafo, dado que n falei da ferramenta, mas trouxe 2 cenarios de uso e tal...
+    
+    \section{Objetivos}
+    
+    \textbf{Objetivo geral:} o objetivo deste trabalho é extrair, tratar e compilar dados de precificação e especificaçõs de VMs dos três principais provedores de computação em nuvem, visando à criação de uma base de dados unificada, acessível e padronizada. A partir dessa base, busca-se investigar a aplicação de técnicas de aprendizado de máquina para identificar instâncias tecnicamente semelhantes e modelar padrões de precificação em ambientes multi-cloud.
+    
+    
+    \subsection{Objetivos específicos}
+    
+    \begin{enumerate}
+        \item Projetar e implementar um pipeline de ETL para extrair dados de precificação das APIs públicas da AWS, Azure e GCP, normalizar as estruturas heterogêneas de cada catálogo e consolidá-los em um banco de dados relacional padronizado e unificado.
+        \item Avaliar e selecionar um modelo de clusterização capaz de agrupar instâncias com especificações técnicas semelhantes, independentemente do provedor, viabilizando a identificação de alternativas equivalentes entre plataformas.
+        \item Avaliar e selecionar um modelo de regressão para estimar o preço esperado de instâncias a partir de seus atributos técnicos e contextuais, e calcular uma razão de valor entre o preço real e o preço estimado, como indicador de custo-benefício relativo.
+        \item Avaliar os modelos produzidos sobre o catálogo coletado e analisar os resultados em cenários de uso representativos da aplicação proposta.
+        \end{enumerate}
+    
+    \section{Organização do trabalho}
+    
+    O restante deste documento está organizado da seguinte forma. O Capítulo~\ref{chap:fund} apresenta a fundamentação teórica sobre computação em nuvem, processos ETL, os algoritmos de aprendizado de máquina utilizados, validações e aplicação em cenários de uso. O Capítulo~\ref{chap:metodo} detalha a metodologia, descrevendo a arquitetura do sistema, cada um dos três extratores de dados, o pipeline de normalização, o esquema do banco de dados, os modelos de ML e seus desdobramentos. O Capítulo~\ref{chap:resultados} apresenta os experimentos realizados e discute os resultados obtidos. O Capítulo~\ref{chap:conclusao} encerra com as conclusões, limitações e propostas de trabalhos futuros.
+    
+    
+    % dúvidas: referencias bibliograficas, posso deixar em numero ou tem que ser direta? 
+    
+    
+    
+    % ******************************************************************************
+    % CAPÍTULO 2 — FUNDAMENTAÇÃO TEÓRICA
+    % ******************************************************************************
+    \chapter{Fundamentação Teórica}
+    \label{chap:fund}
+    
+    Este capítulo apresenta os conceitos teóricos que fundamentam o sistema desenvolvido. A Seção~\ref{sec:cloud} introduz computação em nuvem e seus modelos de precificação. A Seção~\ref{sec:etl-teoria} discute processos ETL. A Seção~\ref{sec:ml-teoria} descreve os algoritmos de aprendizado de máquina utilizados. A Seção~\ref{sec:relacionados} posiciona o trabalho em relação à literatura.
+    
+    \section{Computação em nuvem}
+    \label{sec:cloud}
+    A computação em nuvem é definida pelo NIST (\textit{National Institute of Standarts and Technology}) como um tipo de modelo úbiquo, conveniente e sob demanda a um conjunto de recursos computacioais compartilhados que podem ser configuráveis e rapidamente provisionados e liberados com mínimo esforço de gerenciamento ou interação com o provedor de serviço \cite{mell2011}.
+    
+    Segundo o modelo NIST, existem algumas premissas essenciais para a definição de computação em nuvem que devem ser claras tanto para o usuário, quanto para o provedor:
+    
+    \begin{enumerate}
+        \item {Acesso à rede de internet}: os recursos ficam disponíveis por meio da rede e são acessados de maneira padronizada em diferentes tipos de dispositivos eletrônicos.
+    
+        \item {Ter autoatendimento sob demanda}: o usuário final (cliente independente, empresa ou organização) pode provisionar os recursos que deseja (VMs) a qualquer momento e sem a necessidade de interação humana.
+    
+        \item {Serviço com métricas de monitoramento}: o uso dos recursos é monitorado e controlado pelo provedor de maneira transparente, sendo o modelo de cobrança baseado no consumo efetivamente realizado.
+    
+        \item {Agrupamento de recursos}: os recursos computacionais são organizados em conjunto, compartilhados fisicamente e virtualmente e atribuídos de maneira dinâmica a depender do consumo.
+        
+    \end{enumerate}
+    
+    Essas características possibilitam que provedores de nuvem disponibilizem recursos computacionais de forma escalável e sob demanda, estabelecendo a base para os modelos atuais de comercialização de infraestrutura.
+    
+    \section{Modelos de serviço e precificação em nuvem}
+    Os recursos computacionais em nuvem podem ser disponibilizados por meio de diferentes modelos de serviço \cite{mell2011}. Entre eles, destaca-se o modelo IaaS (\textit{Infrastructure as a Service}), no qual o provedor oferece recursos fundamentais de computação, como máquinas virtuais, redes e armazenamento. Nesse cenário, cabe ao usuário administrar o sistema operacional, configurar o ambiente e gerenciar as aplicações que deseja executar sobre a infraestrutura provisionada. No modelo PaaS (\textit{Platform as a Service}), o provedor disponibiliza uma plataforma completa para desenvolvimento, implantação e execução de aplicações. Dessa forma, o usuário concentra seus esforços na construção e manutenção do software, sem a necessidade de gerenciar diretamente os recursos de infraestrutura subjacentes. Por fim, o modelo SaaS (\textit{Software as a Service}), as aplicações são fornecidas prontas para utilização por meio da internet. Nesse caso, as atividades relacionadas à infraestrutura, à plataforma e à manutenção do sistema permanecem sob responsabilidade do dono da aplicação, cabendo ao usuário apenas utilizar o serviço disponibilizado.
+    
+    Este trabalho tem como foco o modelo IaaS, visto que os dados analisados correspondem a recursos de infraestrutura virtualizada, cujas características computacionais e preços constituem a base para as comparações e análises realizadas.
+    
+    
+    No modelo IaaS, a precificação de máquinas virtuais varia drasticamente conforme o compromisso financeiro e a flexibilidade do usuário. A Tabela~\ref{tab:modelos_precificacao} sintetiza como os três principais provedores organizam os modelos de cobrança.
+    
+    \begin{table}[htbp]
+    \caption{Comparação dos modelos de precificação de VMs por provedor}
+    \label{tab:modelos_precificacao}
+    \centering
+    \begin{tabular}{p{2.6cm} p{3.8cm} p{3.8cm} p{3.8cm}}
+    \toprule
+    \textbf{Modelo} & \textbf{AWS} & \textbf{Azure} & \textbf{GCP} \\
+    \midrule
+    Sob demanda
+      & Por segundo, mínimo de 60s
+      & Por minuto
+      & Por segundo, mínimo de 60s; preço composto por vCPU/h e RAM/h \\
+    \addlinespace
+    Reserva
+      & 1 ou 3 anos; pagamento adiantado, parcial ou mensal
+      & 1 ou 3 anos; desconto aplicado automaticamente
+      & 1 ou 3 anos; baseado em recurso (vCPU e RAM), não em tipo de instância \\
+    \addlinespace
+    Spot
+      & Capacidade ociosa; revogação com aviso de 2 minutos
+      & Capacidade ociosa; revogação com aviso de 30 segundos
+      & Capacidade ociosa; revogação com aviso de 30 segundos \\
+    \bottomrule
+    \end{tabular}
+    \fonte{\cite{awspricing}, \cite{azurepricing} e \cite{gcppricing}.}
+    \end{table}
+    
+    Instâncias Spot podem apresentar preços significativamente inferiores aos das respectivas instâncias On-Demand, com descontos que em determinados cenários ultrapassam 70\%. Entretanto, a comparação direta entre esses dois modelos de contratação pode introduzir distorções nas análises de preço. Como o menor preço das instâncias Spot está associado à possibilidade de interrupção pelo provedor a qualquer momento, sua utilização é adequada apenas para cargas de trabalho tolerantes a falhas. Dessa forma, um sistema de recomendação baseado exclusivamente em preço tenderia a privilegiar instâncias Spot, desconsiderando restrições de disponibilidade e confiabilidade que as tornam inadequadas para aplicações críticas e outros serviços que exigem execução contínua. 
+    
+    \section{FinOps e padrão FOCUS}
+    \label{sec:cloud}
+    
+    O modelo IaaS transformou a forma como recursos computacionais são consumidos, eliminando a necessidade de aquisição e manutenção de infraestrutura física própria. Em contrapartida, a cobrança baseada no consumo introduziu novos desafios relacionados ao controle de custos, à previsibilidade orçamentária e ao dimensionamento adequado dos recursos. Em ambientes de nuvem, decisões inadequadas de provisionamento podem resultar tanto em desperdício financeiro quanto em degradação do desempenho das aplicações. Nesse contexto, surgiu o conceito de FinOps, resultado da combinação dos termos \textit{Finance} e \textit{Operations}, com o objetivo de promover uma gestão mais eficiente dos gastos em nuvem.
+    
+    De acordo com a FinOps Foundation (2024) \cite{finops-framework}, o termo não se limita a um conjunto de ferramentas voltadas à redução de custos. Trata-se de uma prática organizacional que busca alinhar equipes técnicas, financeiras e de negócios em torno de uma gestão orientada por dados e baseada na maximização do valor obtido a partir dos recursos de nuvem. Entre seus princípios fundamentais destacam-se:
+    
+    \begin{enumerate}
+    \item Promover visibilidade contínua sobre os custos e o consumo de recursos;
+    \item Ajustar o provisionamento para evitar desperdícios decorrentes de superprovisionamento ou subprovisionamento;
+    \item Automatizar processos e integrar métricas financeiras ao ciclo de desenvolvimento e operação dos sistemas.
+    \end{enumerate}
+    
+    Um dos principais obstáculos para a adoção dessas práticas em ambientes multi-cloud está na falta de padronização entre os provedores. Cada plataforma adota convenções próprias para nomenclatura de serviços, métricas de uso, estruturas de faturamento e modelos de precificação. Como consequência, consolidar informações provenientes de múltiplos provedores exige um processo manual de interpretação e transformação dos dados, tornando análises comparativas mais complexas e suscetíveis a inconsistências.
+    
+    Com o objetivo de mitigar esse problema, a FinOps Foundation propôs o padrão FOCUS (\textit{FinOps Open Cost and Usage Specification}) \cite{finops-focus}. Trata-se de uma iniciativa aberta que define um vocabulário comum e um modelo padronizado para representação de informações de custo, uso e faturamento em ambientes de nuvem. Embora cada provedor mantenha seus formatos internos de dados, o FOCUS estabelece uma camada de abstração que permite consolidar essas informações em uma estrutura uniforme, facilitando análises financeiras e operacionais em cenários multi-cloud.
+    
+    Os princípios de padronização propostos pelo FOCUS constituem uma referência conceitual importante para a arquitetura desenvolvida neste trabalho. De forma análoga à padronização aplicada aos dados de custo e consumo, este estudo realiza a extração e normalização de informações técnicas e econômicas provenientes dos três principais provedores, consolidando-as em um esquema padronizado e unificado. Essa abordagem permite que instâncias originalmente descritas por catálogos heterogêneos sejam analisadas de forma consistente e seguindo diretrizes alinhadas às iniciativas de padronização promovidas pela FinOps Foundation.
+    
+    
+    % ------------------------------------------------------------------
+    \section{ETL (Extração, Transformação e Carregamento dos dados)}
+    \label{sec:etl-teoria}
+    
+    O processo de ETL é um paradigma fundamental em engenharia de dados. O acrônimo descreve três fases distintas:
+    
+    \begin{enumerate}
+        \item \textbf{Extração (Extract)}: coleta de dados a partir de fontes heterogêneas que podem incluir bancos de dados, APIs, arquivos, streams de eventos ou páginas web. O desafio principal é lidar com a diversidade de formatos, protocolos de acesso e modelos de dados das fontes.
+    
+        \item \textbf{Transformação (Transform)}: processo de limpeza, validação, normalização, enriquecimento e reestruturação dos dados extraídos para que se conformem a um esquema comum. Inclui atividades como remoção de duplicatas, tratamento de valores ausentes, conversão de unidades, inferência de campos faltantes e cálculo de métricas derivadas.
+    
+        \item \textbf{Carga (Load)}: inserção dos dados transformados em um sistema de armazenamento de destino, como um banco de dados relacional, onde os dados ficam disponíveis para consulta.
+    \end{enumerate}
+    
+    Os processos de ETL são amplamente utilizados em cenários que envolvem a integração de dados provenientes de múltiplas fontes heterogêneas. Nesses ambientes, diferenças de formato, nomenclatura, granularidade e qualidade dos dados dificultam sua utilização direta para fins analíticos. A etapa de transformação desempenha papel central nesse contexto, pois permite converter informações originalmente incompatíveis em uma estrutura comum e consistente.
+    
+    Em ambientes de computação em nuvem, a necessidade de integração de dados torna-se particularmente relevante devido à heterogeneidade dos catálogos disponibilizados pelos provedores. Diferenças em nomenclaturas, modelos de precificação, estruturas de APIs e formas de representação dos atributos técnicos exigem etapas adicionais de normalização antes que os dados possam ser comparados de maneira consistente. Dessa forma, processos de ETL desempenham papel fundamental na construção de bases de dados unificadas capazes de suportar análises comparativas entre diferentes plataformas de nuvem.
+    
+    % ------------------------------------------------------------------
+    \section{Aprendizado de máquina}
+    \label{sec:ml-teoria}
+    
+    Esta seção apresenta os fundamentos dos algoritmos de aprendizado de máquina utilizados neste trabalho. O estudo abrange duas tarefas. A primeira envolve o agrupamento de instâncias de máquinas virtuais com características técnicas semelhantes e a segunda a modelagem do preço horário dessas instâncias. Para cada tarefa, foram avaliados diferentes algoritmos, cuja seleção final e respectivos resultados são discutidos nos capítulos de Metodologia e Experimentos e Resultados.
+    \subsection{K-Means}
+    
+    O K-Means \cite{macqueen1967} é um algoritmo de clusterização que particiona
+    $n$ observações em $k$ grupos de modo que cada ponto pertença ao agrupamento cujo
+    centroide (média) é o mais próximo. O objetivo é minimizar a inércia, definida
+    como a soma das distâncias quadráticas intra-cluster:
+    
+    \begin{equation}
+        J = \sum_{i=1}^{k} \sum_{x \in S_i} \|x - \mu_i\|^2,
+        \label{eq:kmeans-inertia}
+    \end{equation}
+    
+    \noindent em que $S_i$ é o conjunto de pontos do cluster $i$ e $\mu_i$ é o
+    centroide correspondente.
+    
+    O algoritmo alterna dois passos até convergir. (1) Atribuição: cada
+    ponto é associado ao centroide mais próximo utilizando a distância
+    euclidiana; (2) Atualização: cada centroide é recalculado como a
+    média aritmética dos pontos atribuídos ao cluster. Cada iteração reduz ou mantém
+    $J$ e o processo termina quando os centroides deixam de se deslocar ou quando se
+    atinge um limite de iterações. A partição é rígida e cada instância pertence a
+    exatamente um grupo.
+    
+    No trabalho, o K-Means agrupa instâncias com especificações técnicas semelhantes
+    (vCPUs, RAM, GPUs, razão RAM/vCPU e Sistema Operacional), sem utilizar preço no
+    agrupamento. O número de clusters $k$ é definido na metodologia a partir de
+    métricas internas de qualidade:
+    
+    \begin{itemize}
+        \item \textbf{Silhouette} \cite{rousseeuw1987silhouettes} ($s \in [-1, 1]$):
+        mede coesão intra-cluster e separação inter-cluster, sendo que valores maiores indicam
+        grupos mais definidos.
+        \item \textbf{Davies-Bouldin} \cite{davies1979cluster}: relaciona dispersão
+        intra-cluster à distância entre centroides, sendo que valores menores indicam melhor
+        separação entre grupos.
+    \end{itemize}
+    
+    \subsection{Gaussian Mixture Model}
+    
+    O \textit{Gaussian Mixture Model} (GMM) \cite{hastie2009elements} modela os
+    dados como uma combinação de $K$ distribuições gaussianas multivariadas. A
+    densidade de uma observação $x$ é:
+    
+    \begin{equation}
+        p(x) = \sum_{k=1}^{K} \pi_k \, \mathcal{N}(x \mid \mu_k, \Sigma_k),
+        \label{eq:gmm-mixture}
+    \end{equation}
+    
+    \noindent em que $\pi_k$ é o peso da componente $k$ ($\sum_k \pi_k = 1$),
+    $\mu_k$ é o vetor de médias e $\Sigma_k$ é a matriz de covariância. Cada
+    componente representa um \textit{cluster}. A probabilidade de pertencimento de
+    $x$ à componente $k$ é proporcional a $\pi_k \mathcal{N}(x \mid \mu_k, \Sigma_k)$.
+    Esse mecanismo produz atribuição parcial, em contraste
+    com a partição fixa do K-Means.
+    
+    Os parâmetros $\{\pi_k, \mu_k, \Sigma_k\}$ são estimados pelo algoritmo
+    expectação-maximização (EM): na etapa de expectativa, calculam-se as
+    probabilidades posteriores de pertencimento e na etapa de maximização,
+    atualizam-se médias, covariâncias e pesos das componentes. O procedimento
+    repete-se até convergência da verossimilhança.
+    
+    O GMM foi incluído para investigar se uma abordagem probabilística baseada em misturas gaussianas seria capaz de representar melhor possíveis sobreposições entre perfis de instâncias.
+    
+    \subsection{Regressão linear com regularização Ridge}
+    
+    A regressão linear modela a variável resposta $y$ (preço por hora) como combinação
+    linear das \textit{features} $x_1, \ldots, x_p$. Os coeficientes $\beta$ são
+    estimados minimizando o erro quadrático entre valores observados e preditos. Na
+    versão com regularização Ridge \cite{hastie2009elements}, adiciona-se penalização
+    $L_2$ aos coeficientes:
+    
+    \begin{equation}
+        \min_{\beta} \ \|y - X\beta\|_2^2 + \alpha \|\beta\|_2^2,
+        \label{eq:ridge}
+    \end{equation}
+    
+    \noindent em que $X$ é a matriz de atributos, $\beta$ é o vetor de coeficientes
+    e $\alpha > 0$ controla a intensidade da regularização. Coeficientes de atributos
+    correlacionados são encolhidos em direção a zero, o que reduz variância do
+    estimador e mitiga instabilidade quando há multicolinearidade, situação comum
+    em catálogos com variáveis categóricas codificadas.
+    
+    Ridge funciona como linha de base na comparação de regressores: captura relações
+    aproximadamente lineares entre atributos técnicos e preço, mas tem capacidade
+    limitada para interações não lineares entre provedor, região e configuração de
+    hardware.
+    
+    \subsection{Random Forest}
+    
+    O Random Forest \cite{breiman2001random} é um método de \textit{ensemble} que
+    combina múltiplas árvores de decisão. Para cada árvore $b = 1, \ldots, B$:
+    
+    \begin{enumerate}
+        \item amostra-se com reposição um subconjunto bootstrap do conjunto de treino;
+        \item em cada divisão de nó, considera-se apenas um subconjunto aleatório de
+        atributos para escolher a melhor divisão.
+    \end{enumerate}
+    
+    A predição em regressão é a média das saídas das árvores:
+    
+    \begin{equation}
+        \hat{y}(x) = \frac{1}{B} \sum_{b=1}^{B} T_b(x),
+        \label{eq:rf-pred}
+    \end{equation}
+    
+    \noindent em que $T_b(x)$ é a predição da árvore $b$. A agregação reduz a
+    variância em relação a uma única árvore profunda e permite capturar interações
+    entre variáveis sem transformações manuais dos atributos. No trabalho,
+    o Random Forest foi avaliado como regressor de preço por hora, com
+    hiperparâmetros detalhados na metodologia.
+    
+    \subsection{Gradient Boosting e XGBoost}
+    
+    O \textit{Gradient Boosting} \cite{hastie2009elements} constrói o modelo
+    preditivo de forma iterativa. Inicializa-se com uma predição constante
+    $F_0(x)$; a cada etapa $m = 1, \ldots, M$, ajusta-se uma árvore fraca
+    $h_m(x)$ aos resíduos do modelo acumulado. O modelo evolui como:
+    
+    \begin{equation}
+        F_m(x) = F_{m-1}(x) + \eta \cdot h_m(x),
+        \label{eq:boosting}
+    \end{equation}
+    
+    \noindent em que $\eta \in (0, 1]$ é a taxa de aprendizado. Cada árvore corrige erros remanescentes do \textit{ensemble} anterior;
+    o método aproxima a minimização da função de perda seguindo o gradiente negativo
+    em relação à predição corrente.
+    
+    O XGBoost (\textit{eXtreme Gradient Boosting}) \cite{chen2016xgboost} é uma
+    implementação otimizada desse princípio. Além do ajuste sequencial de árvores,
+    incorpora regularização nos termos folha e penalização de complexidade
+    estrutural, o que restringe o crescimento excessivo de árvores individuais. No
+    trabalho, o XGBoost foi comparado a Ridge e Random Forest para estimar o preço
+    horário em USD/h a partir de atributos técnicos e contextuais da instância
+    (provedor, região, sistema operacional, categoria, entre outros).
+    
+    A qualidade dos regressores é avaliada por métricas complementares:
+    
+    \begin{itemize}
+        \item $R^2$ (coeficiente de determinação): proporção da variância de $y$
+        explicada pelo modelo;
+        \item MAE (\textit{Mean Absolute Error}): média das diferenças absolutas
+        entre valores reais e preditos, em USD/h;
+        \item RMSE (\textit{Root Mean Squared Error}): raiz da média dos erros
+        quadráticos, penalizando mais desvios grandes.
+    \end{itemize}
+    
+    \subsection{Indicador de custo-benefício}
+    
+    O \textit{Value Ratio} não é um algoritmo de aprendizado, mas um indicador
+    derivado da regressão. Formaliza-se na metodologia,
+    Equação~\eqref{eq:value-ratio-metodologia}), como a razão entre o preço real de
+    tabela $P_{\mathrm{real}}$ e o preço estimado $\hat{P}$:
+    
+    \begin{equation}
+        \mathrm{VR} = \frac{P_{\mathrm{real}}}{\hat{P}}.
+        \label{eq:vr-teoria}
+    \end{equation}
+    
+    Valores de VR menores que 1 indicam preço de tabela abaixo do esperado para
+    aquela configuração. Valores maiores que 1, acima do esperado. O VR complementa
+    a comparação de preços absolutos entre provedores, posicionando cada instância
+    em relação ao padrão aprendido sobre o catálogo construído.
+    
+    
+    % ------------------------------------------------------------------
+    \section{Trabalhos Relacionados}
+    \label{sec:relacionados}
+    
+    Diversos trabalhos acadêmicos e ferramentas comerciais abordam a comparação de serviços de nuvem, cada um com escopo e limitações distintos.
+    
+    O CloudCmp \cite{li2010cloudcmp} foi um dos primeiros trabalhos acadêmicos a propor uma metodologia sistemática para comparação de provedores de nuvem. Os autores avaliaram métricas de desempenho, como latência, \textit{throughput} e disponibilidade, por meio de experimentos distribuídos realizados em diferentes regiões e provedores. De forma semelhante, Ostermann et al. \cite{ostermann2010performance} analisaram o desempenho de instâncias da Amazon EC2 em diferentes cenários de execução. Embora esses estudos forneçam informações relevantes sobre o comportamento dos provedores, ambos concentram-se em métricas de desempenho observadas experimentalmente, sem abordar a comparação sistemática de preços e características dos catálogos de instâncias.
+    
+    Com a crescente adoção de estratégias multi-cloud, diversos trabalhos passaram a investigar mecanismos para seleção e comparação de serviços entre provedores. Elhabbash et al. \cite{elhabbash2018cloudbrokerage} apresentam uma revisão sobre sistemas de \textit{cloud brokerage}, destacando que a heterogeneidade de APIs, modelos de precificação e descrições de serviços dificulta a comparação direta entre recursos computacionais. De forma complementar, Di Martino \cite{dimartino2014interoperability} discute desafios de interoperabilidade e portabilidade em ambientes de nuvem, mostrando que a ausência de padrões comuns entre provedores dificulta tanto a migração de aplicações quanto a comparação de serviços equivalentes.
+    
+    Sob a perspectiva econômica, Zhang et al. \cite{lizhang2016cloud} apresentam uma taxonomia dos modelos de precificação utilizados por provedores de nuvem, evidenciando diferenças significativas entre estratégias de cobrança e contratos de utilização. Os autores identificam a comparação de custos entre provedores como um problema complexo devido à heterogeneidade dos modelos de precificação e à dificuldade de estabelecer equivalências entre recursos. Na mesma direção, Goodarzy et al. \cite{goodarzy2020survey} apresentam uma revisão sobre aplicações de aprendizado de máquina para gerenciamento de recursos em nuvem. Embora o estudo demonstre o potencial dessas técnicas para otimização operacional e redução de custos, os autores observam que a maior parte dos trabalhos concentra-se na gestão interna dos recursos de um único provedor, sem abordar a comparação sistemática entre catálogos multi-cloud.
+    
+    Entre as soluções disponíveis comercialmente, o Infracost \cite{infracost} permite estimar custos de infraestrutura a partir de configurações descritas em Terraform, auxiliando equipes DevOps durante o planejamento de implantações. Entretanto, a ferramenta limita-se à estimativa de custos e não realiza recomendações ou análises de equivalência entre instâncias. Outra solução amplamente utilizada é o Cloudorado \cite{cloudorado}, que disponibiliza mecanismos de comparação de instâncias entre provedores por meio de filtros manuais de especificação. Apesar de facilitar consultas pontuais, a ferramenta não emprega modelos de aprendizado de máquina nem mecanismos automatizados para identificação de alternativas equivalentes ou avaliação de custo-benefício.
+    
+    Embora os trabalhos analisados abordem aspectos relevantes da computação em nuvem, como desempenho, interoperabilidade e precificação, ainda existe uma lacuna em soluções que integrem dados de múltiplos provedores e utilizem aprendizado de máquina para apoiar análises comparativas. Este trabalho busca contribuir nesse contexto por meio da construção de uma base unificada de instâncias de nuvem e da aplicação de técnicas de agrupamento e regressão para comparação entre provedores. 
+    
+    
+    
+    % ******************************************************************************
+    % CAPÍTULO 3 — METODOLOGIA
+    % ******************************************************************************
+    \chapter{Metodologia}
+    \label{chap:metodo}
+    
+    \section{Visão Geral}
+    
+    O trabalho segue uma arquitetura com duas camadas de desenvolvimento principais conforme exemplificado na Figura~\ref{fig:pipeline_etl}. A primeira camada envolveu todo o processo de extração dos dados de cada um dos provedores, tratamentos necessários para a normalização e padronização até o carregamento para o banco de dados unificado.  A segunda camada envolveu a utilização da base de dados construída, a partir do pipeline ETL, para o treinamento dos modelos de aprendizado de máquina desenvolvidos. 
+    
+    \begin{figure}[H]
+    \centering
+    \caption{Pipeline ETL, banco de dados unificado e aplicação dos algoritmos.}
+    \label{fig:pipeline_etl}
+    \includegraphics[width=0.95\textwidth]{ETL_E_ML.png}
+    \fonte{Elaborado pelo autor.}
+    \end{figure}
+
+    A partir desse desenvolvimento, foram definidos e explorados dois cenários de uso para demonstrar
+    como os dados consolidados e os modelos treinados podem ser aplicados em uma
+    análise comparativa de instâncias em ambientes multi-cloud. Esses cenários
+    permitiram avaliar, de forma conceitual, como os resultados da clusterização e da
+    regressão podem ser combinados para apoiar a interpretação de preços e a
+    identificação de instâncias tecnicamente semelhantes entre provedores.
+    
+    \section{Construção da base de dados multi-provedores}
+    \label{sec:etl}
+    
+    A base de dados foi construída por meio de um pipeline ETL implementado em Python
+    para coletar, normalizar e consolidar catálogos de máquinas virtuais da AWS,
+    Azure e GCP em um esquema relacional único. O pipeline foi executado
+    separadamente para cada provedor, mantendo a mesma estrutura geral de
+    processamento, mas com regras específicas para interpretar os diferentes formatos
+    de catálogo.
+    
+    Na etapa de extração, cada módulo consulta a API pública de precificação do
+    respectivo provedor e coleta registros brutos de instâncias, regiões, sistemas
+    operacionais, modalidades de preço e valores publicados. Na AWS, as especificações
+    técnicas são obtidas diretamente dos atributos do catálogo. Na Azure, parte das
+    informações de vCPUs e memória é inferida a partir da nomenclatura dos SKUs. No
+    GCP, o preço final da instância é reconstruído a partir dos componentes de
+    cobrança de CPU e RAM.
+    
+    Na etapa de transformação, os registros heterogêneos são convertidos para um
+    conjunto comum de campos com a estrutura de provedor, tipo de instância, região, sistema
+    operacional, modalidade de preço, vCPUs, memória RAM, quantidade de GPUs e preço
+    por hora em USD. Também são calculados atributos derivados, como
+    \texttt{ram\_per\_vcpu}, preço mensal estimado, custo por vCPU e custo por GB de
+    RAM. Em seguida, são removidos registros incompletos, inconsistentes ou
+    duplicados, utilizando uma chave composta por provedor, tipo de instância,
+    região, sistema operacional, especificações técnicas e modalidade de preço.
+    
+    Na etapa de carga, o lote normalizado de cada provedor é gravado no banco. Cada execução registra metadados como provedor processado, data de
+    início e término, quantidade de registros coletados,
+    permitindo rastrear atualizações do catálogo e repetir o processo quando os
+    preços públicos são republicados.
+    
+    A implementação foi organizada em módulos com responsabilidades separadas por
+    extratores específicos por provedor, rotinas comuns de transformação e validação,
+    e uma camada de persistência responsável pela gravação no banco. O código-fonte do
+    pipeline ETL e dos experimentos de aprendizado de máquina está disponível em:
+    \url{}.
+    
+    Nas subseções seguintes são apresentados os detalhes de cada provedor e as regras utilizadas para convertê-los para o esquema proposto.
+    
+    
+    \subsection{Normalização dos dados e mapeamento para o padrão FOCUS}
+    \label{subsec:etl-focus}
+    
+    Como AWS, Azure e GCP utilizam nomenclaturas, unidades e estruturas de
+    precificação distintas, foi necessário definir um esquema comum para armazenar
+    as informações extraídas dos três catálogos.
+    
+    A definição desse esquema foi guiada pelos princípios de padronização propostos
+    pelo FOCUS (\textit{FinOps Open Cost and Usage Specification})
+    \cite{finops-focus}, que estabelece uma estrutura comum para representação de
+    custos e recursos em ambientes multi-cloud. Embora o trabalho não implemente o
+    padrão FOCUS integralmente, diversos campos do modelo adotado possuem
+    correspondência conceitual com suas dimensões principais.
+    
+    A Tabela~\ref{tab:focus-analogia} apresenta essa correspondência. Nas
+    subseções seguintes são descritas as regras de tratamento utilizadas para mapear os dados
+    extraídos de cada um dos provedores para atingirem os campos citados.
+    
+    
+    \begin{table}[H]
+    \centering
+    \caption{Correspondência conceitual entre dimensões do FOCUS e o esquema unificado}
+    
+    
+    \label{tab:focus-analogia}
+    \small
+    \begin{tabularx}{\textwidth}{l X X}
+    \toprule
+    \textbf{Dimensão FOCUS} & \textbf{Campo unificado} & \textbf{Observação} \\
+    \midrule
+    ProviderName &
+    \texttt{provider} &
+    Valor fixo por extrator (AWS, Azure, GCP) \\
+    \addlinespace
+    RegionId &
+    \texttt{region} &
+    Código regional nativo de cada API \\
+    \addlinespace
+    ResourceId / SkuId &
+    \texttt{instance\_type} &
+    Identificador da configuração de VM \\
+    \addlinespace
+    PricingQuantity &
+    \texttt{vcpus}, \texttt{ram\_gb} &
+    Capacidade técnica em vez de consumo medido \\
+    \addlinespace
+    BilledCost / ListCost &
+    \texttt{price\_per\_hour\_usd} &
+    Preço de referência por hora em USD \\
+    \addlinespace
+    ChargeCategory &
+    \texttt{price\_type} &
+    Sob demanda, Spot ou Reserved \\
+    \bottomrule
+    \end{tabularx}
+    \fonte{Elaborado pelo autor.}
+\end{table}
+    
+    
+    \subsection{Extrator AWS [Bulk Pricing API]}
+    
+    
+    \begin{figure}[H]
+    \centering
+    \caption{Arquitetura do extrator AWS.}
+    \label{fig:aws-extractor}
+    \includegraphics[width=0.75\linewidth]{AWS.png}
+    \fonte{Elaborado pelo autor.}
+    \end{figure}
+
+    
+    
+    A AWS expõe seus preços por meio da Bulk Pricing API \cite{awspricing}, que disponibiliza um
+    arquivo JSON completo por região contendo produtos e termos de precificação.
+    Entre os três extratores, este é o mais direto, pois a API já fornece
+    especificações técnicas estruturadas nos atributos de cada produto. Demais atributos presentes no
+    JSON, como \texttt{physicalProcessor} e \texttt{networkPerformance}, são
+    utilizados quando disponíveis, mas não aparecem de forma equivalente nas demais
+    APIs.
+    
+    Para cada região configurada, o extrator realiza o download do JSON regional via
+    HTTP com \texttt{httpx}, filtra produtos de computação em tenancy compartilhada, converte a memória de \texttt{GiB} para valor numérico e extrai o preço sob demanda por hora. 
+    
+    \begin{figure}[H]
+    \centering
+    \caption{Fluxo de extração e filtros aplicados no extrator AWS}
+    \label{fig:aws-fluxo}
+    \includegraphics[width=1\linewidth]{Diagrama AWS.png}
+    \fonte{Elaborado pelo autor.}
+    \end{figure}
+
+        A Tabela \ref{tab:campos-aws}, representa os principais campos resultantes da extração dos dados desse provedor que posteriormente são atribuídos ao esquema de dados final.
+    
+    \begin{table}[htbp]
+    \centering
+    \caption{Principais campos retornados pela Bulk Pricing API da AWS}
+    \label{tab:campos-aws}
+    \small
+    \begin{tabularx}{\textwidth}{l X l}
+    \toprule
+    \textbf{Campo na API} & \textbf{Conteúdo} & \textbf{Uso no pipeline} \\
+    \midrule
+    \texttt{productFamily} &
+    Família do produto &
+    Filtro (\texttt{Compute Instance}) \\
+    \addlinespace
+    \texttt{instanceType} &
+    Nome da instância (ex.\ \texttt{m5.xlarge}) &
+    \texttt{instance\_type} \\
+    \addlinespace
+    \texttt{vcpu} &
+    Número de vCPUs &
+    \texttt{vcpus} \\
+    \addlinespace
+    \texttt{memory} &
+    Memória em string (\texttt{64 GiB}) &
+    \texttt{ram\_gb} após parsing \\
+    \addlinespace
+    \texttt{operatingSystem} &
+    Sistema operacional &
+    \texttt{os} \\
+    \addlinespace
+    \texttt{regionCode} &
+    Região &
+    \texttt{region} \\
+    \addlinespace
+    \texttt{instanceFamily} &
+    Família de hardware &
+    \texttt{instance\_family} \\
+    \addlinespace
+    \texttt{tenancy}, \texttt{capacitystatus} &
+    Tenancy e status de capacidade &
+    Filtros de exclusão \\
+    \addlinespace
+    \texttt{terms.OnDemand} &
+    Preço por hora em USD &
+    \texttt{price\_per\_hour\_usd} \\
+    \addlinespace
+    \texttt{terms.Reserved} &
+    Termos de reserva &
+    Registros \texttt{reserved} \\
+    \bottomrule
+    \end{tabularx}
+    \fonte{Elaborado pelo autor.}
+\end{table}
+    
+    
+    
+    \subsection{Extrator Azure [Retail Prices API]}
+    \label{subsec:etl-azure}
+    \begin{figure}[H]
+    \centering
+    \caption{Arquitetura do extrator Azure.}
+    \label{fig:azure-extractor}
+    \includegraphics[width=0.75\linewidth]{Azure.png}
+    \fonte{Elaborado pelo autor.}
+    \end{figure}
+
+    
+    O Azure oferece a Retail Prices API, com filtros que permitem selecionar campos específicos a serem extraídos (filtros OData) e paginação automática, para extrair dados das máquinas no catálogo e seus preços. O principal desafio de engenharia neste extrator é que a API de preços não informa diretamente vCPUs e RAM. Essas informações precisam ser inferidas a partir do nome do SKU da máquina virtual analisada.
+    
+    O campo \texttt{armSkuName} identifica a máquina virtual retornada pela API e
+    segue a convenção de nomenclatura da Microsoft~\cite{azurepricing}. Como a
+    Retail Prices API não expõe vCPUs e memória como atributos estruturados, esse
+    campo constitui a principal fonte para a inferência das especificações
+    técnicas no extrator Azure.
+    
+    De forma geral, o nome do SKU pode ser decomposto nos segmentos abaixo:
+    
+    \begin{verbatim}
+    [Family][vCPUs][-Constrained][Features]_v[Version]
+    Exemplo: Standard_D4s_v3   -> família D, 4 vCPUs
+    Exemplo: Standard_E8-2s_v4 -> família E, 8 vCPUs
+    Exemplo: Standard_M128ms_v2 -> família M, 128 vCPUs
+    \end{verbatim}
+    
+    A partir dessa convenção, o extrator emprega expressões regulares para extrair
+    a família da instância e o número de vCPUs associado ao SKU. Em seguida, a
+    quantidade de RAM é estimada multiplicando o número de vCPUs por uma razão
+    típica de memória por processador, definida conforme a família da instância
+    (Tabela~\ref{tab:ram-ratio}). Quando a família não possui valor específico
+    cadastrado, adota-se a razão padrão de 4~GB por vCPU. Essa abordagem permite
+    completar o esquema unificado de dados, ainda que a memória resultante
+    represente uma aproximação em relação ao catálogo oficial da Microsoft.
+    
+    
+    \begin{table}[H]
+    \centering
+    \caption{Razão RAM/vCPU estimada por família de instâncias Azure}
+    \label{tab:ram-ratio}
+    \begin{tabular}{lc}
+    \toprule
+    \textbf{Família} & \textbf{RAM/vCPU (GB)} \\
+    \midrule
+    A, F, H, HB, HC & 2,0 \\
+    B, D, DC, FX, NV, NP & 4,0 \\
+    E, EC, G, GS, L & 8,0 \\
+    M & 16,0 \\
+    NC, ND & 8,0 \\
+    \bottomrule
+    \end{tabular}
+    \fonte{Elaborado pelo autor.}
+\end{table}
+    
+    O diagrama abaixo exemplifica como o processo de extração dos dados acontece e os devidos filtros aplicados:
+    
+    \begin{figure}[H]
+    \centering
+    \caption{Fluxo de extração e filtros aplicados no extrator Azure}
+    \label{fig:azure-fluxo}
+    \includegraphics[width=1\linewidth]{diagrama_azure.png}
+    \fonte{Elaborado pelo autor.}
+    \end{figure}
+
+    
+    A Tabela~\ref{tab:campos-azure} resume os campos retornados em cada item da
+    lista \texttt{Items} e como eles alimentam o esquema unificado.
+    
+    \begin{table}[H]
+    \centering
+    \caption{Principais campos retornados pela Retail Prices API do Azure}
+    \label{tab:campos-azure}
+    \small
+    \begin{tabularx}{\textwidth}{l X l}
+    \toprule
+    \textbf{Campo na API} & \textbf{Conteúdo} & \textbf{Uso no pipeline} \\
+    \midrule
+    \texttt{armSkuName} &
+    Nome do SKU (ex.\ \texttt{Standard\_D4s\_v3}) &
+    \texttt{instance\_type}, inferência de vCPUs e RAM \\
+    \addlinespace
+    \texttt{retailPrice} &
+    Preço de varejo por hora &
+    \texttt{price\_per\_hour\_usd} \\
+    \addlinespace
+    \texttt{armRegionName} &
+    Região &
+    \texttt{region} \\
+    \addlinespace
+    \texttt{meterName} &
+    Nome do medidor de cobrança &
+    Detecção de Spot e SO \\
+    \addlinespace
+    \texttt{productName} &
+    Nome comercial do produto &
+    \texttt{instance\_family}, detecção de SO \\
+    \addlinespace
+    \texttt{priceType} &
+    Tipo de preço (filtro OData) &
+    Restringe a \texttt{Consumption} \\
+    \addlinespace
+    \texttt{NextPageLink} &
+    URL da página seguinte &
+    Paginação automática \\
+    \bottomrule
+    \end{tabularx}
+    \fonte{Elaborado pelo autor.}
+\end{table}
+    
+    
+\subsection{Extrator GCP [Cloud Billing Catalog API]}
+\label{subsec:etl-gcp}
+
+\begin{figure}[H]
+    \centering
+    \caption{Arquitetura do extrator GCP.}
+    \label{fig:gcp-extractor}
+    \includegraphics[width=0.75\linewidth]{GCP.png}
+    \fonte{Elaborado pelo autor.}
+    \end{figure}
+
+
+Diferentemente dos provedores AWS e Azure, o Google Cloud Platform não disponibiliza diretamente o preço consolidado de cada tipo de máquina virtual por meio da Cloud Billing Catalog API. A precificação é exposta em nível de componentes de infraestrutura, com tarifas independentes para vCPUs e memória RAM, variando conforme a família de hardware e a região de implantação. Dessa forma, a obtenção do custo de uma instância exige a reconstrução do preço a partir da combinação desses componentes.
+
+Para contornar essa limitação, o extrator combina duas fontes de informação. A primeira envolve os SKUs retornados pela  API, responsáveis por fornecer as tarifas unitárias de processamento e memória e a segunda envolvendo um catálogo interno de máquinas pré-definidas, contendo as especificações de cada instância, como quantidade de vCPUs, memória RAM e GPUs associadas.
+
+A coleta é realizada por meio de requisições HTTP autenticadas com chave de API. Para cada região configurada, os SKUs são extraídos de forma paginada até o esgotamento dos resultados disponíveis. Em seguida, são aplicados filtros para manter apenas registros relacionados a instâncias pré-definidas, descartando componentes de computação dedicada, serviços auxiliares e preços inválidos ou nulos. O fluxo completo é apresentado na Figura~\ref{fig:gcp-filtros}.
+
+\begin{figure}[H]
+    \centering
+    \caption{Fluxo de coleta e processamento dos SKUs do GCP.}
+    \label{fig:gcp-filtros}
+    \includegraphics[width=\textwidth]{diagrama_gcp.png}
+    \fonte{Elaborado pelo autor.}
+    \end{figure}
+
+
+Após a etapa de filtragem, cada SKU é classificado de acordo com sua família de hardware e com o recurso faturado. Os valores extraídos são então organizados em uma estrutura indexada por região, família e tipo de componente, formando um catálogo de preços unitários que serve como base para o cálculo do custo das instâncias.
+
+A reconstrução do preço é realizada associando as tarifas unitárias às especificações de cada tipo de máquina presente no catálogo interno. O preço por hora de uma instância é calculado pela soma do custo proporcional de processamento e memória, conforme definido pela Equação~\ref{eq:gcp-price}.
+
+\begin{equation}
+\label{eq:gcp-price}
+P_{\mathrm{total}}^{\mathrm{GCP}} =
+P_{\mathrm{core}} \cdot N_{\mathrm{vcpus}} +
+P_{\mathrm{ram}} \cdot N_{\mathrm{ram\_gb}}
+\end{equation}
+
+\noindent em que $P_{\mathrm{core}}$ e $P_{\mathrm{ram}}$ representam as tarifas cobradas por hora de uso retornadas pela API para vCPU e memória, enquanto $N_{\mathrm{vcpus}}$ e $N_{\mathrm{ram\_gb}}$ correspondem às especificações da instância analisada.
+
+Quando aplicável, o atributo \texttt{gpu\_count} é preenchido com base nas especificações oficiais do tipo de máquina. Entretanto, o preço reconstruído considera apenas os componentes de processamento e memória, uma vez que as GPUs são cobradas separadamente por SKUs específicos no modelo de faturamento do GCP.
+
+Adicionalmente, para cada instância On-Demand gerada, o pipeline cria um registro Spot correspondente utilizando uma aproximação baseada em percentual do valor On-Demand, já que a API utilizada não fornece preços preemptíveis diretamente associados aos tipos de máquina.
+
+A Tabela~\ref{tab:campos-gcp} apresenta os principais atributos consumidos da Cloud Billing Catalog API e sua utilização no processo de transformação para o esquema unificado.
+
+\begin{table}[H]
+\centering
+\caption{Principais campos utilizados da Cloud Billing Catalog API}
+\label{tab:campos-gcp}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}%
+  >{\raggedright\arraybackslash}p{0.30\textwidth}
+  >{\raggedright\arraybackslash\hsize=1.0\hsize}X
+  >{\raggedright\arraybackslash}p{0.26\textwidth}@{}}
+\toprule
+\textbf{Campo na API} & \textbf{Descrição} & \textbf{Utilização no extrator} \\
+\midrule
+
+\texttt{description} &
+Descrição textual do SKU &
+Identificação da família da instância e classificação do componente tarifado (\textit{core} ou \textit{RAM}) \\
+
+\addlinespace
+
+\texttt{category.usageType} &
+Modalidade de cobrança associada ao SKU &
+Filtragem dos registros para manter apenas preços On-Demand \\
+
+\addlinespace
+
+\texttt{serviceRegions} &
+Regiões onde o SKU está disponível &
+Mapeamento do preço para a região correspondente \\
+
+\addlinespace
+
+\makecell[l]{\texttt{pricingInfo.}\\\texttt{pricingExpression.}\\\texttt{tieredRates}} &
+Estrutura contendo as tarifas do SKU &
+Extração e conversão do valor unitário utilizado no cálculo do preço horário \\
+
+\bottomrule
+\end{tabularx}
+\fonte{Elaborado pelo autor.}
+\end{table}
+    
+    
+\subsection{Tratamento e limpeza dos dados}
+\label{subsec:etl-transform-carga}
+
+Após a extração dos três provedores, os registros brutos passam por um módulo
+de transformação que aplica, de forma sequencial, etapas de filtragem e
+limpeza de da dados. O volume
+bruto inicial extraído foi de 158.898 registros. Ao final do pipeline de limpeza, o banco
+unificado contém 34.026 instâncias válidas (21,4\% de retenção). A Tabela~\ref{tab:pipeline-normalizacao}
+resume a contagem de linhas após cada etapa.
+
+\begin{table}[htbp]
+\centering
+\caption{Pipeline de normalização: registros removidos por etapa}
+\label{tab:pipeline-normalizacao}
+\small
+\begin{tabular}{clrr}
+\toprule
+\textbf{Etapa} & \textbf{Operação} & \textbf{Removidos} & \textbf{Restantes} \\
+\midrule
+--- &
+Dados brutos (AWS, Azure e GCP) &
+--- &
+158.898 \\
+\addlinespace
+1 &
+Validação de especificações técnicas &
+4.309 &
+154.589 \\
+\addlinespace
+2 &
+Remoção de taxa adicional de licença &
+61 &
+154.528 \\
+\addlinespace
+3 &
+Deduplicação por chave composta &
+121.502 &
+34.026 \\
+\midrule
+\multicolumn{2}{r}{\textbf{Total retido}} &
+\multicolumn{2}{r}{\textbf{34.026 (21,4\%)}} \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor com base na execução do pipeline ETL.}
+\end{table}
+
+Na primeira etapa, são removidos registros que apresentam inconsistências nas especificações técnicas ou nos atributos de precificação, como valores nulos, negativos ou iguais a zero para número de vCPUs, quantidade de memória RAM e preço horário. Em seguida, são excluídos registros correspondentes a cobranças adicionais de licenciamento de sistemas operacionais, incluindo distribuições como RHEL, SUSE e Ubuntu Pro, uma vez que esses itens representam sobretaxas associadas à instância e não recursos computacionais diretamente comparáveis ao catálogo padronizado adotado neste trabalho.
+
+A terceira etapa é responsável pela maior redução do volume de dados e consiste na eliminação de registros redundantes por meio de deduplicação baseada em uma chave composta formada pelos atributos \texttt{provider}, \texttt{instance\_type}, \texttt{vcpus}, \texttt{ram\_gb}, \texttt{region}, \texttt{os} e \texttt{price\_type}. Quando múltiplos registros compartilham a mesma configuração, é mantido apenas aquele com o menor valor de \texttt{price\_per\_hour\_usd}. Esse procedimento reduz duplicidades decorrentes de diferenças em metadados, SKUs ou variações de preço associadas à mesma configuração computacional.
+
+Como resultado, apenas 21,4\% dos registros brutos são preservados na base consolidada. A maior parte dessa redução ocorre nas extrações da AWS e Azure, que frequentemente retornam múltiplos registros equivalentes para uma mesma combinação de recursos, região e modalidade de contratação. Em contraste, os 1.032 registros adicionais provenientes da expansão do catálogo do GCP atravessam o pipeline praticamente sem perdas, pois já são gerados a partir de especificações consistentes e não incluem cobranças adicionais de licenciamento que demandem filtragem.
+
+\subsection{Estratégia de Modelagem}
+
+A base consolidada contém registros de instâncias nas modalidades \textit{On-Demand} e \textit{Spot}. Entretanto, apenas as instâncias On-Demand foram consideradas nas etapas de clusterização e modelagem preditiva desenvolvidas neste trabalho.
+
+Embora as instâncias Spot representem uma alternativa de menor custo, sua precificação é influenciada por mecanismos de mercado específicos de cada provedor, como disponibilidade momentânea de capacidade computacional e políticas internas de desconto. Além disso, essas instâncias podem ser interrompidas a qualquer momento pelo provedor, caracterizando uma modalidade de contratação distinta daquela utilizada em cenários de uso contínuo.
+
+Por outro lado, as instâncias On-Demand apresentam um modelo de cobrança mais uniforme entre AWS, Azure e GCP, no qual o preço está diretamente associado às características computacionais provisionadas. Dessa forma, restringir a análise a essa modalidade reduz fontes externas de variabilidade e permite que os modelos capturem predominantemente a relação entre recursos de hardware e custo.
+
+A utilização exclusiva de instâncias On-Demand também favorece a comparabilidade entre provedores, uma vez que os agrupamentos passam a refletir similaridades de configuração computacional, enquanto os modelos preditivos podem ser treinados sobre uma estrutura de preços mais consistente. Assim, todas as etapas de clusterização e regressão descritas nas seções seguintes foram realizadas sobre o subconjunto de instâncias On-Demand da base consolidada.
+\section{Clusterização de instâncias utilizando K-Means e GMM}
+\label{subsec:metodologia-kmeans}
+
+A clusterização constitui a primeira etapa de modelagem aplicada ao catálogo unificado de instâncias. Trata-se de uma técnica de aprendizado não supervisionado cujo objetivo é identificar grupos de máquinas virtuais com características computacionais semelhantes, independentemente do provedor responsável por sua oferta.
+
+Diferentemente de classificações baseadas em nomenclaturas comerciais, os agrupamentos são construídos a partir dos recursos efetivamente disponibilizados por cada instância. Dessa forma, instâncias tecnicamente equivalentes podem ser associadas ao mesmo grupo mesmo quando pertencem a provedores distintos, permitindo comparações mais consistentes entre AWS, Azure e GCP.
+
+O resultado dessa etapa é um identificador inteiro (\texttt{cluster\_id}) atribuído a cada instância On-Demand do catálogo. Esse identificador é posteriormente utilizado nas análises comparativas e nos cenários de recomendação desenvolvidos neste trabalho.
+
+\subsection{Construção da matriz de atributos}
+\label{subsec:atributos-clustering}
+
+A clusterização foi realizada exclusivamente sobre atributos que representam a capacidade computacional das máquinas virtuais. O objetivo é garantir que os agrupamentos reflitam diferenças de configuração técnica, e não aspectos comerciais ou geográficos associados aos provedores.
+
+Foram consideradas as variáveis \texttt{vcpus}, \texttt{ram\_gb}, \texttt{gpu\_count}, \texttt{ram\_per\_vcpu} e \texttt{os}. Em conjunto, esses atributos descrevem os principais recursos disponibilizados pelas instâncias. Enquanto \texttt{vcpus}, \texttt{ram\_gb} e \texttt{gpu\_count} representam a capacidade absoluta de processamento, memória e aceleração por \textit{hardware}, a variável derivada \texttt{ram\_per\_vcpu} permite distinguir perfis otimizados para memória daqueles voltados a processamento.
+
+Por outro lado, os atributos \texttt{provider}, \texttt{region}, \texttt{price\_per\_hour\_usd} e \texttt{category} foram deliberadamente excluídos do agrupamento. A inclusão do provedor tenderia a segmentar o catálogo por nuvem (AWS, Azure ou GCP), enquanto a região produziria agrupamentos influenciados pela localização da oferta. O preço foi removido para evitar que os grupos refletissem diferenças comerciais em vez de similaridades técnicas; a \texttt{category} foi omitida para privilegiar atributos contínuos de capacidade em detrimento de rótulos comerciais de família de instância.
+
+As variáveis efetivamente utilizadas são apresentadas na Tabela~\ref{tab:variaveis-clustering}.
+
+\begin{table}[H]
+\centering
+\caption{Variáveis utilizadas na clusterização On-Demand}
+\label{tab:variaveis-clustering}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Tipo} & \textbf{Campo} & \textbf{Papel no modelo} \\
+\midrule
+Numérico & \texttt{vcpus} & Capacidade de processamento \\
+Numérico & \texttt{ram\_gb} & Memória principal \\
+Numérico & \texttt{gpu\_count} & Presença e quantidade de GPUs \\
+Numérico & \texttt{ram\_per\_vcpu} & Relação memória por vCPU \\
+Categórico & \texttt{os} & Sistema operacional (codificação \textit{one-hot}) \\
+Excluído & \texttt{price\_per\_hour\_usd} & Não utilizado no agrupamento \\
+Excluído & \texttt{category} & Não utilizado no agrupamento \\
+\bottomrule
+\end{tabularx}
+\fonte{Elaborado pelo autor.}
+\end{table}
+
+\subsection{Pré-processamento}
+\label{subsec:preprocessamento-clustering}
+
+O ajuste restringiu-se ao subconjunto On-Demand do catálogo consolidado pelo ETL (Seção~\ref{sec:etl}), totalizando 16.310 instâncias. As instâncias Spot permanecem no catálogo para consulta e análise exploratória, mas ficam fora desta etapa por refletirem modalidade contratual e dinâmica de preço distintas.
+
+A variável derivada \texttt{ram\_per\_vcpu} foi calculada como \texttt{ram\_gb}/\texttt{vcpus}; valores ausentes em \texttt{gpu\_count} foram tratados como zero. As variáveis numéricas foram padronizadas utilizando o método \textit{StandardScaler}, de modo que todos os atributos contribuíssem de forma equilibrada para o cálculo das distâncias utilizadas pelos algoritmos de agrupamento. A variável categórica \texttt{os} foi transformada por meio de \textit{one-hot encoding}, permitindo sua incorporação ao vetor de características sem introduzir relações ordinais artificiais entre categorias.
+
+Após o pré-processamento, cada instância passou a ser representada por um vetor numérico pertencente à matriz de entrada $X$, utilizada pelos algoritmos de clusterização.
+
+\subsection{Treinamento dos modelos}
+\label{subsubsec:metodologia-kmeans-treino}
+
+Foram avaliados dois algoritmos de agrupamento com características complementares:
+
+\begin{itemize}
+    \item \textbf{K-Means} \cite{macqueen1967}, baseado em particionamento rígido e minimização da variabilidade intra-\textit{cluster};
+    \item \textbf{Gaussian Mixture Models (GMM)}, baseado na modelagem probabilística dos dados por meio de uma mistura de distribuições gaussianas, permitindo atribuição probabilística das instâncias aos agrupamentos.
+\end{itemize}
+
+A comparação entre os dois métodos permite avaliar se a estrutura do catálogo é melhor representada por agrupamentos centrados em protótipos, como no K-Means, ou por distribuições probabilísticas potencialmente sobrepostas, como no GMM.
+
+Ambos os algoritmos foram treinados para valores de $K \in \{2,\ldots,20\}$, mantendo constantes o conjunto de dados, o pré-processamento e os principais hiperparâmetros. O K-Means foi configurado com \texttt{n\_init=10}, \texttt{max\_iter=300}. O GMM utilizou \texttt{n\_init=5}, \texttt{max\_iter=300}, garantindo reprodutibilidade e comparabilidade entre os experimentos.
+
+Para o GMM, os rótulos finais foram obtidos por meio da seleção do componente de maior probabilidade posterior para cada instância, permitindo comparação direta com os agrupamentos produzidos pelo K-Means.
+
+\subsection{Avaliação e seleção de $K$}
+\label{subsec:selecao-k}
+
+A qualidade dos agrupamentos foi avaliada por meio de métricas internas de clusterização, calculadas para cada combinação de algoritmo e valor de $K$. Foram utilizadas as métricas Silhouette, Davies-Bouldin e participação do maior \textit{cluster}, conforme literatura especializada \cite{milligan1985,halkidi2001,arbelaitz2013,rousseeuw1987silhouettes,davies1979cluster,kaufman1990}.
+
+As métricas Silhouette e Davies-Bouldin avaliam aspectos geométricos dos agrupamentos, medindo, respectivamente, a separação entre grupos e a compacidade interna das partições. Já a participação do maior \textit{cluster} foi utilizada como indicador complementar de balanceamento, evitando soluções excessivamente concentradas em um único agrupamento.
+
+A seleção do número de \textit{clusters} foi realizada por meio de busca exaustiva na faixa $K \in \{2,\ldots,20\}$. Para cada configuração foram calculadas as métricas descritas anteriormente, permitindo analisar o comportamento dos agrupamentos em diferentes níveis de granularidade.
+
+A escolha final não se baseou na otimização isolada de uma única métrica. Em vez disso, foi adotado um critério multiobjetivo composto por restrições simultâneas de qualidade e balanceamento, conforme apresentado na Tabela~\ref{tab:criterios-k}. Entre as configurações aprovadas, selecionou-se o menor valor de $K$, privilegiando parcimônia, interpretabilidade e menor fragmentação do catálogo.
+
+\begin{table}[H]
+\centering
+\caption{Critérios de aceitação para o número de \textit{clusters} ($K$)}
+\label{tab:criterios-k}
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Critério} & \textbf{Condição (K-Means, $n = 16{.}310$ On-Demand)} \\
+\midrule
+Coesão e separação &
+Silhouette $\geq 0{,}48$ \cite{kaufman1990,rousseeuw1987silhouettes} \\
+\addlinespace
+Compacidade relativa &
+Davies-Bouldin $\leq 0{,}75$ \cite{davies1979cluster,halkidi2001,arbelaitz2013} \\
+\addlinespace
+Balanceamento &
+Participação do maior \textit{cluster} $\leq 45\%$ do subconjunto
+\cite{milligan1985,halkidi2001} \\
+\bottomrule
+\end{tabularx}
+\fonte{Elaborado pelo autor, com base em \cite{kaufman1990,halkidi2001,milligan1985}.}
+\end{table}
+
+O GMM foi utilizado como método comparativo sob o mesmo protocolo experimental. Entretanto, nenhuma configuração dentro da faixa analisada atendeu simultaneamente aos critérios definidos, motivo pelo qual o método não foi selecionado para geração dos agrupamentos finais.
+
+Após a definição do algoritmo e do valor de $K$, o modelo escolhido --- K-Means com $K=10$ --- foi reestimado utilizando a totalidade das instâncias On-Demand disponíveis. Os rótulos produzidos nessa etapa foram persistidos no catálogo por meio do atributo \texttt{cluster\_id}, representando o perfil técnico associado a cada instância.
+  
+    \section{Regressão de preços utilizando Regressão Linear e modelos baseados em árvores}
+    \label{subsec:metodologia-regressao}
+    
+    A regressão de preços constitui o segundo estágio de modelagem sobre o conjunto de dados. Trata-se de aprendizado supervisionado: o modelo recebe atributos técnicos e contextuais de cada instância
+    e aprende a estimar o preço de referência por hora em dólares. O resultado é o
+    valor previsto $\hat{P}$ (USD/h) e, derivado dele, o indicador \textit{Value Ratio},
+    utilizados na análise comparativa multi-provedor e na calculadora conceitual.
+    
+    Diferentemente da clusterização, a regressão incorpora \texttt{provider},
+    \texttt{region} e \texttt{os}, pois o preço de tabela depende do contexto de
+    comercialização além da capacidade bruta de \textit{hardware}. O
+    \texttt{cluster\_id} produzido na etapa anterior permanece no catálogo para
+    consulta e segmentação descritiva, mas não entra como variável preditora,
+    evitando que o regressor reproduza o agrupamento em vez de aprender o mapeamento dos preços e atributos diretamente.
+    
+    \subsection{Base de dados e variáveis}
+    \label{subsubsec:metodologia-regressao-dados}
+    
+    O ajuste restringiu-se ao mesmo subconjunto On-Demand empregado na
+    clusterização. Um total de 15.794 instâncias com \texttt{price\_per\_hour\_usd} fora utilizadas.
+    
+    Por existir variável-alvo, adotou-se avaliação de generalização em amostra
+    reservada. O conjunto foi particionado aleatoriamente em 80\% para treino
+    (12.635 instâncias) e 20\% para teste (3.159 instâncias). Em paralelo, aplicou-se validação cruzada com cinco
+    \textit{folds} embaralhados (KFold) sobre o bloco de treino, para
+    estimar a estabilidade do $R^2$ entre partições. 
+    
+    A variável resposta é \texttt{price\_per\_hour\_usd}. O
+    treinamento foi conduzido na escala original (USD/h), privilegiando a
+    interpretabilidade direta das métricas de erro e das predições. 
+    
+    As variáveis preditoras e exclusões constam na
+    Tabela~\ref{tab:variaveis-regressao}. Foram removidas colunas que reproduzem o
+    alvo ou são funções determinísticas dele, pois induzem \textit{data leakage}:
+    \texttt{cost\_per\_vcpu\_hour}, \texttt{cost\_per\_gb\_ram\_hour},
+    \texttt{price\_per\_vcpu}, \texttt{price\_per\_ram\_gb} e
+    \texttt{price\_per\_month\_usd}.
+    
+    \begin{table}[htbp]
+    \centering
+    \caption{Variáveis utilizadas na regressão de preços On-Demand}
+    \label{tab:variaveis-regressao}
+    \small
+    \begin{tabularx}{\textwidth}{@{}l l X@{}}
+    \toprule
+    \textbf{Tipo} & \textbf{Campo} & \textbf{Papel no modelo} \\
+    \midrule
+    Numérico & \texttt{vcpus} & Capacidade de processamento \\
+    Numérico & \texttt{ram\_gb} & Memória principal \\
+    Numérico & \texttt{ram\_per\_vcpu} & Relação memória por vCPU \\
+    Numérico & \texttt{gpu\_count} & Presença e quantidade de GPUs \\
+    Categórico & \texttt{provider} & Provedor (AWS, Azure, GCP) \\
+    Categórico & \texttt{region} & Região de listagem \\
+    Categórico & \texttt{os} & Sistema operacional \\
+    Categórico & \texttt{category} & Família de otimização (\textit{one-hot}) \\
+    Alvo & \texttt{price\_per\_hour\_usd} & Preço On-Demand por hora (USD) \\
+    Excluído & Derivadas de preço/unidade & Evitam \textit{leakage} (ver texto) \\
+    \bottomrule
+    \end{tabularx}
+    \fonte{Elaborado pelo autor.}
+    \end{table}
+    
+    Os atributos numéricos foram padronizados utilizando normalização (\texttt{StandardScaler}) e os
+    categóricos foram codificados por indicadores binários (\texttt{OneHotEncoder}. Os valores ausentes nas
+    variáveis numéricas foram tratados com zero antes da padronização e categorias
+    ausentes foram mapeadas para a categoria desconhecida.
+    
+    \subsection{Treinamento dos modelos}
+    \label{subsubsec:metodologia-regressao-treino}
+    
+    Três algoritmos foram comparados sob o mesmo pré-processamento, a mesma partição
+    treino/teste e a mesma validação cruzada:
+    
+    \begin{itemize}
+        \item \textbf{Regressão Linear com regularização Ridge}
+        \cite{hastie2009elements} (\texttt{alpha=1,0}), como \textit{baseline}
+        paramétrico;
+        \item \textbf{Random Forest Regressor} \cite{breiman2001random}
+        (\texttt{n\_estimators=300}, \texttt{max\_depth=6},
+        \texttt{min\_samples\_split=5});
+        \item \textbf{XGBoost Regressor} \cite{chen2016xgboost}
+        (\texttt{n\_estimators=300}, \texttt{max\_depth=6},
+        \texttt{learning\_rate=0,08}, \texttt{subsample=0,8},
+        \texttt{colsample\_bytree=0,8}).
+    \end{itemize}
+    
+    A comparação isola o efeito do algoritmo mantendo constantes as \textit{features},
+    a transformação do alvo e as partições. O XGBoost foi incluído por combinar
+    capacidade de capturar relações não lineares entre atributos e preço com
+    mecanismos de regularização (\textit{subsample}, \textit{colsample\_bytree}) que
+    limitam sobreajuste em presença de categorias de alta cardinalidade, como
+    \texttt{region}.
+    
+    \subsection{Avaliação e seleção do regressor}
+    \label{subsubsec:metodologia-regressao-avaliacao}
+    
+    A qualidade de cada algoritmo foi medida por métricas complementares no
+    conjunto de teste reservado e, de forma auxiliar, por validação cruzada no
+    treino:
+    
+    \begin{itemize}
+        \item \textbf{MAE} (erro absoluto médio, USD/h): interpretação direta do
+        desvio médio em moeda;
+        \item \textbf{RMSE} (raiz do erro quadrático médio, USD/h): penaliza erros
+        grandes na cauda de preços;
+        \item \textbf{$R^2$} (coeficiente de determinação): fração da variância do
+        preço explicada pelo modelo.
+    \end{itemize}
+    
+    A seleção do regressor principal não maximizou isoladamente o $R^2$ no
+    teste, pois modelos mais flexíveis podem ajustar ruído amostral sem reduzir o
+    erro médio em dólares. Adotou-se o algoritmo com menor MAE no conjunto de
+    teste, utilizando $R^2$ e a média (desvio padrão) do $R^2$ na validação cruzada
+    como critérios de suporte. A Tabela~\ref{tab:criterios-regressor} resume a regra;
+    os valores numéricos da comparação entre Ridge, Random Forest e XGBoost estão no
+    Capítulo~\ref{chap:resultados}.
+    
+    
+    \subsection{Indicador de custo-benefício}
+    \label{subsec:metodologia-value-ratio}
+    
+    Após a seleção do melhor regressor,
+    cada instância On-Demand recebe o \textit{Value Ratio} (VR), definido como:
+    
+    \begin{equation}
+    \label{eq:value-ratio-metodologia}
+    \textit{Value Ratio} = \frac{P_{\mathrm{real}}}{\hat{P}_{\mathrm{predito}}}
+    \end{equation}
+    
+    \noindent em que $P_{\mathrm{real}}$ é o preço On-Demand registrado no catálogo
+    e $\hat{P}_{\mathrm{predito}}$ é a estimativa em USD/h produzida pelo modelo
+    selecionado. Valores menores que 1 indicam preço real inferior
+    ao previsto para aquela configuração (melhor custo-benefício relativo ao padrão
+    aprendido). Valores maiores que 1 indicam preço real superior
+    ao previsto. O VR complementa a predição pontual com uma medida relativa de
+    posicionamento de preço no catálogo, derivada exclusivamente da comparação entre
+    preço observado e preço estimado.
+    
+    \subsection{Cenário 1: análise de aderência de preço}
+    \label{subsec:cenario-auditoria-preco}
+    
+    O primeiro cenário considera uma instância de referência cuja configuração técnica e preço são conhecidos pelo usuário. O objetivo é verificar se o valor cobrado está alinhado ao padrão observado no catálogo para instâncias de características semelhantes.
+    
+    Inicialmente, os atributos da instância são fornecidos ao modelo XGBoost, responsável por estimar o preço esperado para aquela configuração. Em seguida, calcula-se o indicador \textit{Value Ratio}, obtido pela razão entre o preço observado e o preço estimado pelo modelo. Por fim, o identificador de agrupamento (\texttt{cluster\_id}) é utilizado para localizar instâncias pertencentes ao mesmo perfil técnico, permitindo contextualizar o resultado obtido em relação ao conjunto de alternativas equivalentes disponíveis no catálogo.
+    
+    Esse processo produz uma interpretação relativa do preço analisado, indicando se a instância se encontra alinhada, potencialmente acima ou abaixo do comportamento esperado para configurações semelhantes. A Figura~\ref{fig:fluxo_cenario1} apresenta o fluxo conceitual adotado.
+    
+    \begin{figure}[H]
+    \centering
+    \caption{Fluxo conceitual do Cenário~1: análise de aderência de preço}
+    \label{fig:fluxo_cenario1}
+    \includegraphics[width=1\linewidth]{diagrama c1.png}
+    \fonte{Elaborado pelo autor.}
+    \end{figure}
+
+    
+    
+    
+    \subsection{Cenário 2: busca por alternativas equivalentes}
+    \label{subsec:cenario-instancias-parecidas}
+    
+    O segundo cenário considera uma configuração de referência definida pelo usuário e tem como objetivo identificar instâncias comparáveis ofertadas por diferentes provedores de nuvem.
+    
+    A partir das características técnicas informadas, o modelo de clusterização determina o agrupamento mais compatível com a configuração analisada. Em seguida, são recuperadas do catálogo as instâncias pertencentes ao mesmo perfil de capacidade computacional. Para cada alternativa encontrada, são disponibilizados as informações técnicas e o preço de cobrado. A Figura~\ref{fig:fluxo_cenario2} apresenta o fluxo conceitual correspondente a esse caso de uso.
+    \begin{figure}[H]
+    \centering
+    \caption{Fluxo conceitual do Cenário~2: busca por alternativas equivalentes}
+    \label{fig:fluxo_cenario2}
+    \includegraphics[width=1\linewidth]{cenario2.png}
+    \fonte{Elaborado pelo autor.}
+    \end{figure}
+
+    
+    \chapter{Experimentos e Resultados}
+\label{chap:resultados}
+
+Este capítulo descreve o conjunto de dados produzido pelo pipeline ETL e apresenta os resultados dos experimentos de aprendizado de máquina conduzidos sobre o subconjunto On-Demand. A exposição segue a ordem metodológica. Inicialmente, caracteriza-se o dataset por meio de estatística descritiva. Em seguida, comparam-se os algoritmos de clusterização, justificando as decisões de modelagem, as métricas de avaliação adotadas e os perfis resultantes dos agrupamentos. Posteriormente, são comparados os modelos de regressão, analisando-se o desempenho do modelo selecionado para a predição de preços com base nos padrões observados no mercado.
+
+Por fim, os modelos escolhidos são empregados em dois cenários conceituais de uso, demonstrando na prática como a arquitetura proposta pode ser aplicada à análise de preços e à identificação de alternativas equivalentes entre provedores de nuvem.
+
+\section{Estrutura do conjunto de dados obtido}
+
+O pipeline de extração e transformação produziu um banco de dados unificado com 34.026 linhas e 21 colunas no esquema relacional persistido. Dessas colunas, 16 provêm diretamente das APIs dos provedores depois de passarem pela normalização, 3 são atributos derivados calculados na camada de transformação e 2 registram metadados quando o código é executado. Cada linha representa uma combinação única de provedor, tipo de instância, região, sistema operacional, GPU e modalidade de preço.
+
+A Tabela~\ref{tab:schema} resume o esquema relacional persistido na tabela resultante, denominada \texttt{cloud\_instances}. Os campos técnicos (\texttt{vcpus}, \texttt{ram\_gb}, \texttt{gpu\_count}) alimentam tanto a clusterização quanto a regressão. Os campos de contexto (\texttt{provider}, \texttt{region}, \texttt{os}, \texttt{category}) permitem capturar diferenças de mercado entre provedores e regiões. O preço por hora de uso das VMs, \texttt{price\_per\_hour\_usd}, é a variável-alvo da regressão, mas não entra no agrupamento K-Means, conforme definido na Seção~\ref{subsec:metodologia-kmeans}.
+
+\begin{longtable}{llp{7cm}}
+\caption{Esquema completo da tabela \texttt{cloud\_instances}.}
+\label{tab:schema} \\
+\toprule
+\textbf{Coluna} & \textbf{Tipo SQL} & \textbf{Descrição} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{c}{{(continuação da Tabela~\ref{tab:schema})}} \\
+\toprule
+\textbf{Coluna} & \textbf{Tipo SQL} & \textbf{Descrição} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{3}{l}{{Campos primários (extraídos e normalizados do ETL)}} \\
+\midrule
+\texttt{id} & INTEGER PK & Identificador auto-incrementado \\
+\texttt{provider} & VARCHAR(20) & Provedor: \texttt{AWS}, \texttt{Azure} ou \texttt{GCP}. Indexado \\
+\texttt{instance\_type} & VARCHAR(100) & Nome do tipo (e.g., \texttt{m5.xlarge}, \texttt{Standard\_D4s\_v3}) \\
+\texttt{vcpus} & INTEGER & Número de processadores virtuais \\
+\texttt{ram\_gb} & FLOAT & Memória RAM em GB \\
+\texttt{region} & VARCHAR(50) & Código da região do datacenter. Indexado \\
+\texttt{os} & VARCHAR(20) & Sistema operacional: \texttt{Linux} ou \texttt{Windows} \\
+\texttt{price\_per\_hour\_usd} & FLOAT & Preço \textit{on-demand} por hora em USD \\
+\texttt{price\_per\_month\_usd} & FLOAT & Preço mensal estimado \\
+\texttt{price\_type} & VARCHAR(20) & Modalidade: \texttt{on\_demand} ou \texttt{spot} \\
+\texttt{gpu\_count} & INTEGER & Número de GPUs \\
+\texttt{gpu\_model} & VARCHAR(100) & Modelo da GPU (se aplicável) \\
+\texttt{category} & VARCHAR(50) & Categoria de otimização \\
+\texttt{instance\_family} & VARCHAR(100) & Família/série \\
+\texttt{architecture} & VARCHAR(100) & Processador (e.g., \texttt{Intel Xeon Platinum}) \\
+\texttt{network\_performance} & VARCHAR(100) & Performance de rede (e.g., \texttt{Up to 10 Gbps}) \\
+\midrule
+\multicolumn{3}{l}{{Features derivadas (calculadas na normalização)}} \\
+\midrule
+\texttt{cost\_per\_vcpu\_hour} & FLOAT & $P_{hora} / N_{vcpus}$ \\
+\texttt{cost\_per\_gb\_ram\_hour} & FLOAT & $P_{hora} / N_{ram\_gb}$ \\
+\texttt{ram\_per\_vcpu} & FLOAT & $N_{ram\_gb} / N_{vcpus}$ \\
+\midrule
+\multicolumn{3}{l}{{Metadados}} \\
+\midrule
+\texttt{extraction\_run\_id} & INTEGER & FK para tabela \texttt{extraction\_runs}. Indexado \\
+\texttt{created\_at} & TIMESTAMP & Data de inserção (com timezone, default \texttt{now()}) \\
+\end{longtable}
+\fonte{Elaborado pelo autor.}
+
+\section{Análise exploratória do dataset obtido}
+
+\subsection{Distribuição por provedor e modalidade de preço}
+
+O catálogo completo reúne instâncias On-Demand e Spot em proporções aproximadamente equivalentes. A Tabela~\ref{tab:distribuicao_dataset} detalha a participação de cada provedor. O Azure concentra 57,2\% das linhas totais, a AWS 38,6\% e o GCP 4,3\%. Embora o GCP permaneça menos representado que AWS e Azure, a cobertura ampliada descrita na Seção~\ref{subsec:etl-gcp} e na Tabela~\ref{tab:gcp-cobertura} elevou a participação do provedor no catálogo consolidado de 416 para 1.448 registros (724 On-Demand e 724 Spot), sem alterar as extrações da AWS e da Azure.
+
+Os experimentos de aprendizado de máquina foram conduzidos exclusivamente com as 16.310 instâncias do tipo On-Demand, por representarem o modelo de precificação padrão e mais estável entre os provedores de nuvem analisados. Embora as instâncias Spot também tenham sido coletadas e armazenadas no banco de dados para fins de consulta e análise exploratória, elas foram excluídas do treinamento dos modelos devido à sua natureza contratual distinta. Diferentemente das instâncias On-Demand, os preços das instâncias Spot estão sujeitos a variações decorrentes da disponibilidade de capacidade computacional ociosa e podem sofrer interrupções pelo provedor, introduzindo uma dinâmica de mercado que não reflete o comportamento dos preços regulares. Dessa forma, sua inclusão poderia aumentar a heterogeneidade dos dados e comprometer a capacidade do modelo de aprender padrões consistentes de precificação entre AWS, Azure e GCP.
+
+\begin{table}[htbp]
+\caption{Distribuição do dataset por provedor e tipo de preço}
+\label{tab:distribuicao_dataset}
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Provedor} & \textbf{On-Demand} & \textbf{Spot} & \textbf{Total} & \textbf{Proporção} \\
+\midrule
+Amazon Web Services   & 6.559 &  6.559 & 13.118 & 38,6\% \\
+Microsoft Azure       & 9.027 & 10.433 & 19.460 & 57,2\% \\
+Google Cloud Platform   &   724 &    724 &  1.448 &  4,3\% \\
+\midrule
+\textbf{Total} & \textbf{16.310} & \textbf{17.716} & \textbf{34.026} & \textbf{100\%} \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor com base no catálogo consolidado.}
+\end{table}
+
+\subsection{Distribuição de preços}
+
+Para entender a distribuição dos preços a partir do dataset construído, segmentou-se a análise a partir dos perfis de precificação.
+
+Analisando o subconjunto de instâncias On-Demand, o preço por hora de provisionamento varia de USD~0,004/h a USD~360,99/h. A média amostral é USD~5,10/h e a mediana USD~2,01/h. A mediana inferior à média indica concentração de instâncias de entrada e cauda longa de configurações especializadas. Essa concentração indica que o consumo computacional dos provedores é destinado principalmente a máquinas com capacidade computacional inferior, focadas em execução de propósito geral.
+
+A Figura~\ref{fig:on_demand_precos} reúne a distribuição em escala linear das instâncias do conjunto e a distribuição do preço por hora. Todas as VMs com valores iguais ou superiores a 50~USD por hora foram inseridas no último \textit{bin} do gráfico.
+
+\begin{figure}[H]
+    \centering
+    \caption{Histograma de VMs On-Demand e seus respectivos preços por hora}
+    \label{fig:on_demand_precos}
+    \includegraphics[width=0.8\linewidth]{on_demand_precos.png}
+    \fonte{Elaborado pelo autor.}
+    \end{figure}
+
+
+No subconjunto de VMs Spot, o preço horário varia de USD~0,0013/h a USD~184,60/h. A média amostral é USD~1,83/h e a mediana USD~0,59/h. Os valores são substancialmente inferiores aos observados em On-Demand (mediana USD~2,01/h e média USD~5,10/h). A mediana inferior à média indica, também aqui, concentração de instâncias de entrada e cauda longa de configurações especializadas.
+
+\begin{figure}[H]
+    \centering
+    \caption{Histograma de VMs Spot e seus respectivos preços por hora}
+    \label{fig:spot_precos}
+    \includegraphics[width=0.8\linewidth]{spot_precos.png}
+    \fonte{Elaborado pelo autor.}
+    \end{figure}
+
+
+Instâncias Spot tendem a ser mais baratas porque o provedor comercializa capacidade ociosa com desconto, sem garantia de disponibilidade contínua. Nesse contexto, a máquina pode ser interrompida (preempção) quando a demanda por capacidade On-Demand ou reservada aumenta. Esse desconto compensa o risco operacional assumido pelo consumidor e está de acordo com o comportamento esperado.
+
+\subsection{Recursos computacionais e heterogeneidade entre provedores}
+
+A Figura~\ref{fig:recursos_computacionais} sintetiza a distribuição de vCPUs, memória RAM e RAM por vCPU no conjunto de dados. AWS e Azure apresentam maior variabilidade em capacidade computacional, refletida pelas amplas faixas interquartis observadas para vCPUs e RAM. As medianas de vCPUs são de 16 e 24 para AWS e Azure, respectivamente, enquanto as medianas de memória RAM atingem 96~GB e 128~GB. Esses resultados indicam que ambos os provedores contemplam desde instâncias de pequeno porte até famílias voltadas a cargas de alta capacidade.
+
+A relação RAM/vCPU evidencia diferenças na composição dos catálogos. AWS e GCP concentram suas distribuições em torno de 4~GB por vCPU, enquanto a Azure apresenta mediana de 8~GB por vCPU. Isso sugere que instâncias com quantidades semelhantes de vCPUs podem oferecer perfis distintos de memória, dependendo do conjunto de famílias disponibilizado por cada provedor.
+
+O subconjunto coletado do GCP passou a incluir famílias de maior porte após a expansão do catálogo, com mediana de 24 vCPUs e 80~GB de RAM e máximos de 256 vCPUs e 7.168~GB (famílias M3). Ainda assim, a participação absoluta do GCP no conjunto permanece inferior à de AWS e Azure.
+
+Para preservar a legibilidade da região central das distribuições, os boxplots foram limitados a 128 vCPUs e 512~GB de RAM. Esse recorte afeta apenas a visualização gráfica, não os dados utilizados nas análises. No catálogo completo existem instâncias substancialmente maiores, alcançando até 896 vCPUs e 32~TB de RAM na AWS (\texttt{u7in-32tb.224xlarge}) e até 416 vCPUs e 6,6~TB de RAM na Azure (\texttt{Standard\_M416s\_v2}). Os limites adotados afetam 6,2\% dos registros da AWS e 3,9\% dos registros da Azure em termos de vCPUs, além de 12,2\% e 13,3\% dos registros desses provedores em memória RAM, respectivamente. No GCP, instâncias das famílias M3 ultrapassam o limite de RAM adotado na visualização, embora permaneçam abaixo do recorte de vCPUs.
+
+\begin{figure}[H]
+    \centering
+    \caption{Distribuição de preço por hora, vCPUs e memória RAM por provedor, separada por modalidade On-Demand e Spot.}
+    \label{fig:recursos_computacionais}
+    \includegraphics[width=1\linewidth]{boxplot_ondemand_spot.png}
+    \fonte{Elaborado pelo autor.}
+    \end{figure}
+
+
+\subsection{Matriz de correlação}
+
+A Figura~\ref{fig:matriz_correlacao} apresenta os coeficientes de correlação de Pearson entre as variáveis numéricas do catálogo consolidado. Foram consideradas as instâncias On-Demand e Spot. As variáveis categóricas, como provedor (\texttt{provider}) e sistema operacional (\texttt{os}), não foram incluídas por não possuírem interpretação direta em termos de correlação linear.
+
+Observa-se forte correlação positiva entre memória RAM e preço por hora ($r = 0{,}84$), indicando que instâncias com maior capacidade de memória tendem a apresentar valores mais elevados. Relações também expressivas são observadas entre número de vCPUs e preço ($r = 0{,}71$) e entre vCPUs e RAM ($r = 0{,}76$), refletindo a tendência dos provedores de dimensionarem conjuntamente recursos de processamento e memória.
+
+A variável \texttt{ram\_per\_vcpu} apresenta correlação moderada com o preço ($r = 0{,}38$), sugerindo que a densidade de memória influencia o valor das instâncias, embora em menor magnitude que os recursos absolutos de processamento e memória. Em contraste, a quantidade de GPUs exibe correlação linear reduzida com o preço ($r = 0{,}07$). Esse comportamento pode ser atribuído à menor representatividade de instâncias aceleradas no conjunto de dados e à elevada variabilidade de preços observada nesse segmento.
+
+De modo geral, os resultados indicam que memória RAM e número de vCPUs concentram a maior parcela da variação de preços observada no catálogo. Essa evidência é consistente com a utilização dessas variáveis como atributos centrais nos modelos de clusterização e regressão desenvolvidos neste trabalho.
+
+\begin{figure}[H]
+    \centering
+    \caption{Matriz de correlação de Pearson entre as variáveis numéricas do catálogo consolidado.}
+    \label{fig:matriz_correlacao}
+    \includegraphics[width=\linewidth]{matriz_correlacao.png}
+    \fonte{Elaborado pelo autor.}
+    \end{figure}
+
+    
+    
+    
+    \section{Clusterização}
+    \label{sec:resultados-clustering}
+    
+    
+    \subsection{Comparação entre K-Means e GMM}
+    
+    Esta subseção compara o desempenho dos algoritmos K-Means e GMM na segmentação das instâncias On-Demand. Para ambos os métodos, foram avaliadas configurações com $K$ variando de 2 a 20 grupos, utilizando os critérios de qualidade definidos na metodologia.
+    
+    Observa-se que o K-Means apresentou resultados consistentemente superiores ao GMM ao longo da faixa de valores analisada, produzindo agrupamentos mais coesos e melhor separados.
+    
+    Considerando simultaneamente os critérios de qualidade e balanceamento estabelecidos na metodologia, a configuração com $K=10$ foi selecionada como solução final para o agrupamento com K-Means. O GMM não atingiu os critérios mínimos de aceitação em nenhuma das configurações avaliadas, permanecendo apenas como referência comparativa.
+    
+    
+    \subsection{Modelo K-Means}
+    
+    Para cada valor de $K \in \{2, \ldots, 20\}$, o modelo foi treinado e avaliado
+    por meio dos índices de Silhueta, Davies-Bouldin e da participação do maior
+    \textit{cluster}. A seleção de $K$ seguiu os critérios da
+    Seção~\ref{subsec:selecao-k}.A Tabela~\ref{tab:selecao_k_kmeans} apresenta os resultados do K-Means para cada
+    $K$ testado.
+    
+    \begin{table}[H]
+    \caption{Métricas internas do K-Means para diferentes valores de $K$ }
+    \label{tab:selecao_k_kmeans}
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{6pt}
+    \begin{tabular}{crrrc}
+    \toprule
+    \textbf{$K$} &
+    \textbf{Silhueta} &
+    \textbf{Davies-Bouldin} &
+    \textbf{Maior cl. (\%)} &
+    \textbf{Critérios} \\
+    \midrule
+    2  & 0,852 & 0,597 & 99,3 & Não \\
+    3  & 0,849 & 0,525 & 99,1 & Não \\
+    4  & 0,486 & 0,963 & 85,6 & Não \\
+    5  & 0,402 & 0,897 & 52,1 & Não \\
+    6  & 0,433 & 0,918 & 46,3 & Não \\
+    7  & 0,422 & 0,808 & 47,1 & Não \\
+    8  & 0,446 & 0,766 & 39,1 & Não \\
+    9  & 0,459 & 0,775 & 35,7 & Não \\
+    \textbf{10} & \textbf{0,503} & \textbf{0,736} & \textbf{27,1} & \textbf{Sim} \\
+    11 & 0,510 & 0,737 & 27,1 & Sim \\
+    12 & 0,522 & 0,808 & 25,6 & Não \\
+    13 & 0,523 & 0,732 & 25,6 & Sim \\
+    14 & 0,547 & 0,716 & 25,2 & Sim \\
+    15 & 0,543 & 0,686 & 25,6 & Sim \\
+    16 & 0,550 & 0,700 & 19,4 & Sim \\
+    17 & 0,553 & 0,672 & 22,2 & Sim \\
+    18 & 0,570 & 0,684 & 19,4 & Sim \\
+    19 & 0,568 & 0,644 & 19,4 & Sim \\
+    20 & 0,582 & 0,643 & 19,4 & Sim \\
+    \bottomrule
+    \end{tabular}
+    \fonte{Elaborado pelo autor.}
+    \end{table}
+    
+    Valores baixos de $K$ concentram mais de 99\% das instâncias em um único grupo
+    ($K=2$ e $K=3$), apesar de Silhueta elevada, e foram descartados por
+    segmentação excessivamente grosseira \cite{milligan1985,kaufman1990}. Entre
+    $K=4$ e $K=9$, pelo menos um critério permanece fora dos limiares; em $K=9$, a
+    Silhueta é 0,459 e o Davies-Bouldin é 0,775.
+    
+    O menor $K$ que satisfaz os três critérios é $K=10$, com Silhueta de
+    0,503, Davies-Bouldin de 0,736 e maior \textit{cluster} com 27,1\% do catálogo.
+    $K=11$ também atende aos limiares (Silhueta 0,510), porém aumenta o número de
+    grupos sem exigência metodológica. Valores maiores melhoram a Silhueta (até
+    0,582 em $K=20$), com mais fragmentação interpretativa. Adotou-se $K=10$ por
+    parcimônia \cite{kaufman1990,milligan1985}.
+    
+    
+    
+    \subsection{Modelo de mistura de Gaussianas (GMM)}
+    
+    O algoritmo GMM foi submetido e avaliado seguindo o mesmo processo e
+    configurações do K-Means. Para cada $K \in \{2, \ldots, 20\}$, o modelo foi
+    ajustado com $K$ componentes gaussianas e avaliado pelos mesmos índices e
+    critérios da Seção~\ref{subsec:selecao-k}.
+    
+    A Tabela~\ref{tab:gmm_por_k} apresenta os resultados do GMM para cada $K$.
+    
+    \begin{table}[H]
+    \caption{Métricas internas do GMM para diferentes valores de $K$}
+    \label{tab:gmm_por_k}
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{6pt}
+    \begin{tabular}{crrrc}
+    \toprule
+    \textbf{$K$} &
+    \textbf{Silhueta} &
+    \textbf{Davies-Bouldin} &
+    \textbf{Maior cl. (\%)} &
+    \textbf{Critérios} \\
+    \midrule
+    2  & 0,653 & 1,716 & 92,2 & Não \\
+    3  & 0,377 & 1,596 & 51,8 & Não \\
+    4  & 0,388 & 1,220 & 51,0 & Não \\
+    5  & 0,375 & 1,255 & 41,3 & Não \\
+    6  & 0,384 & 1,182 & 41,3 & Não \\
+    7  & 0,404 & 1,482 & 39,7 & Não \\
+    8  & 0,428 & 1,174 & 28,5 & Não \\
+    9  & 0,431 & 0,933 & 28,4 & Não \\
+    10 & 0,283 & 2,126 & 21,5 & Não \\
+    11 & 0,295 & 1,872 & 21,6 & Não \\
+    12 & 0,292 & 3,082 & 21,5 & Não \\
+    13 & 0,283 & 2,525 & 21,5 & Não \\
+    14 & 0,302 & 1,314 & 21,5 & Não \\
+    15 & 0,135 & 1,354 & 21,5 & Não \\
+    16 & 0,297 & 1,482 & 21,5 & Não \\
+    17 & 0,243 & 1,836 & 21,5 & Não \\
+    18 & 0,316 & 1,501 & 21,5 & Não \\
+    19 & $-$0,044 & 1,573 & 21,5 & Não \\
+    20 & 0,276 & 1,823 & 21,5 & Não \\
+    \bottomrule
+    \end{tabular}
+    \fonte{Elaborado pelo autor.}
+    \end{table}
+    
+    Os resultados mostram que o GMM teve dificuldade em atingir a qualidade de
+    agrupamento observada no K-Means com o mesmo vetor de entrada. Em nenhum valor de
+    $K$ os três critérios foram satisfeitos simultaneamente. A Silhueta permaneceu
+    abaixo de 0,48 em toda a faixa, exceto em $K=2$ (0,653); nessa configuração,
+    porém, 92,2\% das instâncias concentram-se no maior componente e o
+    Davies-Bouldin é 1,716, indicando segmentação degenerada semelhante à observada
+    no K-Means para $K$ muito baixo.
+    
+    Entre $K=3$ e $K=9$, o maior componente passa a ficar abaixo de 45\% a partir de
+    $K=8$ (28,5\%), porém as métricas geométricas continuam insatisfatórias. O
+    melhor compromisso do GMM na varredura ocorre em $K=9$, com Silhueta de 0,431 e
+    Davies-Bouldin de 0,933; ambos permanecem fora dos limiares aceitáveis. Para $K=10$, adotado no K-Means, o GMM registra Silhueta de
+    0,283 e Davies-Bouldin de 2,126, com maior componente em 21,5\% do catálogo.
+    Valores maiores de $K$ não revertem o quadro: em $K=19$ a Silhueta torna-se
+    negativa ($-$0,044) e, em $K=15$, cai para 0,135; o Davies-Bouldin permanece
+    acima de 0,75 em todos os casos testados.
+    
+    O GMM atribui a cada instância uma probabilidade de pertencimento a mais de um
+    componente (\textit{soft clustering}). Essa flexibilidade seria útil em
+    fronteiras ambíguas entre perfis de capacidade, mas não se traduziu em separação
+    superior neste catálogo padronizado. Por isso o GMM não foi adotado como
+    algoritmo de segmentação. A configuração final do sistema permanece com o
+    K-Means em $K=10$.
+    
+    
+    
+    
+    \subsection{Análise dos agrupamentos finais}
+    
+    Como resultado final, o K-Means com $K=10$ foi selecionado para a tarefa de
+    agrupamento por ser consistentemente melhor em relação ao GMM. A Figura~\ref{fig:clustering_perfil_completo} apresenta a
+    distribuição das instâncias analisadas entre os dez \textit{clusters},
+    indicando a quantidade absoluta de VMs e a participação percentual de cada grupo
+    na base. Observa-se forte concentração nos quatro primeiros grupos: os
+    \textit{clusters} 0, 2, 6 e 8 reúnem 13.827 instâncias, equivalentes a 87,6\%
+    do catálogo utilizado na clusterização. Os demais grupos representam faixas de
+    maior porte ou nichos especializados, com participação individual inferior a
+    6,5\%, evidenciando a predominância de configurações de entrada e médio porte no
+    catálogo consolidado.
+    
+    
+    
+    A Tabela~\ref{tab:perfil_clusters_k10} resume os dez grupos formados e suas especificações técnicas. Para evitar
+    que valores extremos dominem a interpretação, as colunas de vCPUs e RAM mostram
+    a faixa interquartil (P25 até P75), com a mediana indicada entre parênteses. O campo
+    GPU apresenta a mediana e o maior valor observado no grupo.
+    
+    \begin{table}[H]
+    \centering
+    \caption{Perfil técnico dos dez grupos}
+    \label{tab:perfil_clusters_k10}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.12}
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabularx}{\textwidth}{@{} c r r l >{\raggedright\arraybackslash}p{3.0cm} X X r r @{}}
+    \toprule
+    \textbf{Cl.} &
+    \textbf{$n$} &
+    \textbf{\%} &
+    \textbf{SO} &
+    \textbf{Perfil técnico} &
+    \textbf{vCPUs P25-P75 (med.)} &
+    \textbf{RAM GB P25-P75 (med.)} &
+    \textbf{GPU med.-máx.} &
+    \textbf{\$/h med.} \\
+    \midrule
+    0 & 4.276 & 27,1 & Linux   & Núcleo de entrada, RAM baixa       & 4--48 (16)    & 16--128 (32)        & 0--2  & 0,83 \\
+    2 & 3.267 & 20,7 & Windows & Núcleo de entrada, RAM média-baixa & 4--48 (16)    & 16--128 (60)        & 0--2  & 1,28 \\
+    6 & 3.388 & 21,5 & Linux   & Núcleo médio, mais RAM             & 8--48 (16)    & 64--384 (128)       & 0--2  & 1,82 \\
+    8 & 2.896 & 18,3 & Windows & Núcleo médio, mais RAM             & 8--48 (20)    & 64--384 (160)       & 0--2  & 2,60 \\
+    1 & 689   & 4,4  & Misto   & Alto porte com RAM elevada         & 16--128 (64)  & 488--2048 (1024)    & 0--1  & 8,37 \\
+    9 & 1.007 & 6,4  & Misto   & Grande porte, muitos vCPUs         & 128--192 (160)& 512--1024 (768)     & 0--0  & 13,39 \\
+    5 & 135   & 0,9  & Misto   & GPU moderada                       & 48--96 (96)   & 244--768 (488)      & 4--8  & 10,49 \\
+    4 & 18    & 0,1  & Misto   & GPU alta densidade                 & 64--128 (96)  & 512--732 (732)      & 16--16 & 14,40 \\
+    3 & 90    & 0,6  & Misto   & Ultra escala                       & 416--448 (448)& 6144--9216 (6656)   & 0--0  & 83,72 \\
+    7 & 28    & 0,2  & Misto   & Ultra escala máxima                & 448--896 (672)& 18432--24576 (21504)& 0--0  & 218,40 \\
+    \bottomrule
+    \end{tabularx}
+    \fonte{Elaborado pelo autor.}
+\end{table}
+    
+    Esses grupos separam as instâncias principalmente por sistema operacional e nível de memória. Os grupos compreendem VM Linux de entrada (cluster~0), Windows de entrada (cluster~2), Linux com mais RAM
+    (cluster~6) e Windows com mais RAM (cluster~8). As medianas de RAM sobem de
+    32~GB para 60~GB, 128~GB e 160~GB, enquanto as medianas de vCPUs permanecem entre
+    16 e 20. Isso indica que o núcleo do catálogo é composto por SKUs pequenas e
+    médias, com ampla variação interna de vCPUs, mas com diferenciação clara por SO e
+    densidade de memória.
+    
+    Os \textit{clusters}~1 e~9 representam a faixa de alto porte sem GPU. O
+    \textit{cluster}~1 concentra máquinas com RAM elevada (mediana de 1.024~GB e
+    RAM/vCPU mediana igual a 16), enquanto o \textit{cluster}~9 agrupa instâncias com
+    muitos vCPUs (mediana de 160 vCPUs) e RAM mediana de 768~GB. Esses dois grupos
+    somam 10,8\% do catálogo e funcionam como transição entre o núcleo comum e os
+    grupos extremos.
+    
+    Os \textit{clusters}~5 e~4 isolam configurações com GPU. O \textit{cluster}~5
+    representa GPU moderada, com mediana de 4 GPUs e máximo de 8, enquanto o
+    \textit{cluster}~4 reúne poucas instâncias de alta densidade, com 16 GPUs. Por
+    fim, os \textit{clusters}~3 e~7 representam a cauda de ultra escala, com medianas
+    de 448 e 672 vCPUs e RAM mediana de 6.656~GB e 21.504~GB, respectivamente.
+    
+    Em síntese, a solução com $K=10$ organiza o catálogo em quatro segmentos de
+    núcleo (Linux/Windows $\times$ entrada/médio), dois segmentos de alto porte, dois
+    grupos de GPU e dois grupos de ultra escala. 
+    
+    \section{Regressão de preços}
+    \label{sec:resultados-regressao}
+    
+    \subsection{Comparação entre Regressão Linear, Random Forest e XGBoost}
+    
+    A comparação entre os modelos de regressão foi realizada com a mesma base
+    On-Demand utilizada nas demais etapas de aprendizado de máquina, composta por
+    15.794 instâncias. O conjunto foi dividido em 12.635 registros para treino e
+    3.159 registros para teste. As variáveis numéricas utilizadas foram
+    \texttt{vcpus}, \texttt{ram\_gb}, \texttt{ram\_per\_vcpu} e \texttt{gpu\_count};
+    as variáveis categóricas foram \texttt{provider}, \texttt{region}, \texttt{os} e
+    \texttt{category}, codificadas por \textit{one-hot}. As métricas MAE, RMSE e
+    $R^2$ foram calculadas diretamente em USD/h, e a validação cruzada com cinco
+    \textit{folds} foi aplicada apenas ao conjunto de treino.
+    
+    A Tabela~\ref{tab:comparacao_regressao} resume os resultados obtidos pelos três
+    modelos.
+    
+    \begin{table}[htbp]
+        \centering
+        \caption{Comparação de regressores no conjunto de teste }
+        \label{tab:comparacao_regressao}
+        \footnotesize
+        \setlength{\tabcolsep}{5pt}
+        \begin{tabular}{lrrrrr}
+            \toprule
+            \textbf{Modelo} &
+            \textbf{MAE} &
+            \textbf{RMSE} &
+            \textbf{$R^2$ teste} &
+            \textbf{$R^2$ CV} &
+            \textbf{DP CV} \\
+            \midrule
+            Regressão Linear (Ridge) & 1,571 & 3,768 & 0,932 & 0,923 & 0,008 \\
+            Random Forest            & 1,280 & 3,212 & 0,951 & 0,934 & 0,011 \\
+            \textbf{XGBoost}         & \textbf{0,747} & \textbf{2,717} & \textbf{0,965} & \textbf{0,936} & \textbf{0,024} \\
+            \bottomrule
+        \end{tabular}
+        \fonte{Elaborado pelo autor.}
+    \end{table}
+    
+    Os resultados indicam que os três modelos capturaram parte substancial da
+    variação do preço horário. A Regressão Linear com Ridge obteve $R^2=0{,}932$ no
+    teste, com MAE de 1,571~USD/h. Esse desempenho elevado indica que uma parcela
+    importante do preço é explicada diretamente pelas variáveis de capacidade,
+    especialmente vCPUs, memória, relação RAM/vCPU e presença de GPU.
+    
+    O Random Forest apresentou ganho em relação ao modelo linear, reduzindo o MAE
+    para 1,280~USD/h e elevando o $R^2$ para 0,951. O XGBoost obteve o melhor
+    desempenho geral, com MAE de 0,747~USD/h, RMSE de 2,717~USD/h e $R^2=0{,}965$.
+    Em relação ao Random Forest, o XGBoost reduziu o erro médio absoluto em cerca de
+    41,7\%, mantendo também o maior $R^2$ no teste.
+    
+    A validação cruzada confirma a estabilidade geral dos modelos, com médias de
+    $R^2$ próximas aos valores observados no teste. O XGBoost apresentou $R^2$ médio
+    de 0,936 na validação cruzada, com desvio padrão de 0,024, maior que nos demais
+    modelos. Essa variação sugere sensibilidade um pouco maior às partições de
+    treino, compatível com a maior flexibilidade do algoritmo e com a presença de
+    configurações raras e de alto custo no catálogo.
+    
+    Dessa forma, o XGBoost foi adotado como modelo final de regressão. Embora o
+    $R^2$ seja elevado, a interpretação dos resultados deve considerar também o MAE e
+    o RMSE, pois a distribuição de preços apresenta cauda longa onde poucas instâncias de
+    ultra escala possuem valores horários muito superiores à mediana do catálogo e
+    influenciam fortemente o coeficiente de determinação.
+    
+    
+    
+    
+    \subsection{Análise do modelo selecionado}
+    Como o XGBoost apresentou o melhor desempenho na comparação entre os modelos, ele
+    foi analisado em maior detalhe. A Tabela~\ref{tab:xgboost_desempenho} apresenta
+    as métricas obtidas nos conjuntos de treino e teste.
+    
+    \begin{table}[H]
+        \centering
+        \caption{Desempenho do XGBoost por conjunto (USD/h)}
+        \label{tab:xgboost_desempenho}
+        \footnotesize
+        \begin{tabular}{lrrr}
+            \toprule
+            \textbf{Conjunto} & \textbf{MAE (USD/h)} & \textbf{RMSE (USD/h)} & \textbf{$R^2$} \\
+            \midrule
+            Treino ($n=12.635$) & 0,641 & 2,015 & 0,979 \\
+            Teste ($n=3.159$)   & 0,747 & 2,717 & 0,965 \\
+            \bottomrule
+        \end{tabular}
+        \fonte{Elaborado pelo autor.}
+    \end{table}
+    O desempenho no teste permaneceu próximo ao observado no treino. O $R^2$ passou
+    de 0,979 para 0,965, enquanto o MAE aumentou de 0,641 para 0,747~USD/h. Essa
+    diferença indica perda moderada entre treino e teste, sem evidência de
+    sobreajuste severo. O aumento do RMSE, de 2,015 para 2,717~USD/h, mostra que os
+    maiores desvios estão associados a erros pontuais em instâncias de preço mais
+    alto, o que é coerente com a distribuição assimétrica do catálogo.
+    A Figura~\ref{fig:regressao_xgb_usd} compara os preços reais e previstos no
+    conjunto de teste em escala logarítmica para visualizar simultaneamente
+    instâncias de baixo custo e configurações de maior porte. A maior parte dos
+    pontos acompanha a reta de predição perfeita, indicando boa aderência geral do
+    modelo ao padrão de preços observado.
+    
+    \begin{figure}[H]
+    \centering
+    \caption{XGBoost --- preços reais versus previstos no conjunto de teste (escala logarítmica)}
+    \label{fig:regressao_xgb_usd}
+    \includegraphics[width=0.8\linewidth]{regressao_oficial.png}
+    \fonte{Elaborado pelo autor.}
+    \end{figure}
+
+    
+    A Figura~\ref{fig:regressao_xgb_importancia} apresenta as dez variáveis de
+    maior importância no XGBoost. A variável \texttt{ram\_gb} respondeu por 53,2\%
+    da importância total, seguida de \texttt{vcpus}, com 12,1\% e a proporção entre essas duas variáveis \texttt{ram\_per\_vcpu} com 11,5\%. Em seguida aparecem
+    atributos regionais e contextuais, como \texttt{region\_brazilsouth},
+    \texttt{ram\_per\_vcpu}, \texttt{region\_sa-east-1}, \texttt{provider\_AWS},
+    \texttt{gpu\_count}, sistema operacional.
+    
+    
+    \begin{figure}[H]
+    \centering
+    \caption{XGBoost --- dez variáveis de maior importância na predição de preço}
+    \label{fig:regressao_xgb_importancia}
+    \includegraphics[width=1\linewidth]{regresao_xgb_importancia.png}
+    \fonte{Elaborado pelo autor.}
+    \end{figure}
+
+    
+    
+    \section{Aplicação dos modelos em cenários de uso}
+    \label{sec:resultados-cenarios}
+    
+    Após a avaliação dos modelos, os resultados foram aplicados em dois cenários de
+    uso utilizando instâncias reais do conjunto de teste. Essa análise funciona como
+    um teste de mesa da aplicação proposta: a partir de registros existentes no
+    catálogo, verifica-se como o K-Means, o XGBoost e o \textit{Value Ratio} seriam
+    apresentados ao usuário em uma interface de comparação.
+    
+    \subsection{Cenário 1: análise de aderência de preço}
+    
+    O primeiro cenário considera uma instância específica do catálogo e verifica se o
+    preço observado está alinhado ao preço esperado pelo modelo. A instância
+    selecionada foi a \texttt{Standard\_D4nlds\_v6}, da Azure, na região
+    \texttt{brazilsouth}, com Windows, 4 vCPUs e 16~GB de RAM. Essa instância pertence
+    ao \textit{cluster}~2, associado ao núcleo Windows de entrada.
+    
+    
+    
+    \begin{table}[H]
+    \centering
+    \caption{Teste de mesa do Cenário 1 com instância real do conjunto de teste}
+    \label{tab:cenario1_real}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\textwidth}{@{}l l l r r r r r X@{}}
+    \toprule
+    \textbf{Provedor} &
+    \textbf{Instância} &
+    \textbf{Região} &
+    \textbf{vCPU} &
+    \textbf{RAM} &
+    \textbf{$P_{\mathrm{real}}$} &
+    \textbf{$\hat{P}$} &
+    \textbf{VR} &
+    \textbf{Leitura} \\
+    \midrule
+    Azure &
+    \texttt{Standard\_D4nlds\_v6} &
+    \texttt{brazilsouth} &
+    4 &
+    16~GB &
+    0,615 &
+    0,492 &
+    1,25 &
+    Preço observado 25\% acima do valor previsto para a configuração. \\
+    \bottomrule
+    \end{tabularx}
+    \fonte{Elaborado pelo autor com instância real do conjunto de teste. Valores em USD/h.}
+    \end{table}
+    
+    Nesse exemplo, o XGBoost estimou preço de 0,492~USD/h, enquanto o preço real
+    observado no catálogo foi 0,615~USD/h. O \textit{Value Ratio} resultante foi
+    1,25, indicando que a instância está acima do preço esperado para uma configuração
+    semelhante. Em uma interface, esse resultado poderia ser apresentado como um
+    alerta de preço relativamente elevado, acompanhado de alternativas do mesmo
+    \textit{cluster}.
+    
+    \subsection{Cenário 2: busca por alternativas equivalentes}
+    
+    O segundo cenário considera uma configuração técnica comum entre provedores:
+    8 vCPUs, 64~GB de RAM, Linux e nenhuma GPU. As instâncias selecionadas pertencem
+    ao \textit{cluster}~6, associado ao núcleo Linux com maior densidade de memória.
+    A Tabela~\ref{tab:cenario2_real} apresenta três alternativas reais do conjunto de
+    teste, uma de cada provedor.
+    
+    \begin{table}[H]
+    \centering
+    \caption{Teste de mesa do Cenário 2 com alternativas reais do conjunto de teste}
+    \label{tab:cenario2_real}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\textwidth}{@{}l l l r r r r r X@{}}
+    \toprule
+    \textbf{Provedor} &
+    \textbf{Instância} &
+    \textbf{Região} &
+    \textbf{vCPU} &
+    \textbf{RAM} &
+    \textbf{$P_{\mathrm{real}}$} &
+    \textbf{$\hat{P}$} &
+    \textbf{VR} &
+    \textbf{Leitura} \\
+    \midrule
+    Azure &
+    \texttt{Standard\_B8ms} &
+    \texttt{westus2} &
+    8 &
+    64~GB &
+    0,333 &
+    0,717 &
+    0,46 &
+    Preço bem abaixo do previsto; melhor custo relativo entre as alternativas. \\
+    GCP &
+    \texttt{e2-highmem-8} &
+    \texttt{us-east1} &
+    8 &
+    64~GB &
+    0,380 &
+    0,679 &
+    0,56 &
+    Também abaixo do previsto, com preço real intermediário. \\
+    AWS &
+    \texttt{r6g.2xlarge} &
+    \texttt{eu-west-1} &
+    8 &
+    64~GB &
+    0,451 &
+    0,740 &
+    0,61 &
+    Abaixo do previsto, mas com maior preço real e maior VR entre os três candidatos. \\
+    \bottomrule
+    \end{tabularx}
+    \fonte{Elaborado pelo autor com instâncias reais do conjunto de teste. Valores em USD/h.}
+    \end{table}
+    
+    Nesse cenário, as três instâncias possuem a mesma configuração principal
+    (8 vCPUs, 64~GB de RAM e Linux), mas apresentam preços distintos entre
+    provedores e regiões. O menor preço absoluto é o da Azure
+    (\texttt{Standard\_B8ms}), com 0,333~USD/h. O \textit{Value Ratio} também é o
+    menor entre as opções (0,46), indicando que essa instância está mais abaixo do
+    preço esperado pelo modelo.
+    
+    A GCP aparece como alternativa intermediária, com VR de 0,56, enquanto a AWS
+    apresenta o maior preço real e o maior VR entre os três candidatos, ainda que
+    permaneça abaixo do preço previsto. Assim, a aplicação não apenas listaria
+    instâncias equivalentes, mas também indicaria qual alternativa apresenta melhor
+    posicionamento em relação ao preço de referência aprendido pelo XGBoost.
+    
+    Em conjunto, os dois cenários demonstram como os modelos podem ser utilizados em
+    uma camada de aplicação. O K-Means reduz o espaço de busca para instâncias
+    tecnicamente semelhantes, o XGBoost estima um preço esperado para cada candidato
+    e o \textit{Value Ratio} traduz essa estimativa em uma leitura prática de custo
+    relativo.
+    % ******************************************************************************
+    % CAPÍTULO 5 — CONCLUSÃO
+    % ******************************************************************************
+    \chapter{Conclusões e trabalhos futuros}
+    \label{chap:conclusao}
+    Como desdobramentos deste trabalho, destaca-se inicialmente a evolução da calculadora conceitual proposta para uma aplicação operacional. Uma interface interativa permitiria que usuários informassem requisitos de capacidade, sistema operacional, região e orçamento, recebendo recomendações fundamentadas nos modelos desenvolvidos. Além da comparação de preços absolutos, a ferramenta poderia explorar o \textit{Value Ratio} e os perfis de clusterização para fornecer uma visão mais abrangente do posicionamento relativo das instâncias disponíveis.
+    
+    Outra linha de evolução consiste na ampliação do catálogo consolidado, incorporando novas regiões, famílias de instâncias e modalidades de contratação. Em especial, a inclusão de instâncias Spot em modelos específicos poderia permitir análises que considerem simultaneamente custo, volatilidade de preços e risco de interrupção. Também seria relevante incorporar métricas de desempenho observadas, como benchmarks de CPU, armazenamento e rede, enriquecendo a comparação entre instâncias para além das especificações declaradas pelos provedores.
+    
+    Adicionalmente, técnicas de interpretabilidade, como SHAP, podem contribuir para aumentar a transparência dos modelos de regressão, permitindo compreender com maior detalhe quais características influenciam a estimativa de preço em cada recomendação produzida pelo sistema.
+    
+    Apesar dos resultados alcançados, algumas limitações devem ser consideradas. A base de dados foi construída a partir das APIs e catálogos públicos disponíveis durante o período de coleta, estando sujeita a diferenças de cobertura, atualizações de nomenclatura e alterações futuras nas ofertas dos provedores. O catálogo consolidado também apresenta menor representatividade do GCP em comparação com AWS e Azure, o que limita algumas análises comparativas.
+    
+    Além disso, os modelos foram treinados exclusivamente sobre instâncias On-Demand, não contemplando a dinâmica de preços das instâncias Spot. Da mesma forma, a noção de similaridade utilizada na clusterização baseia-se em atributos de catálogo, como vCPUs, memória, GPU, sistema operacional e região, não incorporando medições reais de desempenho. Consequentemente, a equivalência identificada entre instâncias deve ser interpretada como uma aproximação baseada em especificações técnicas, e não como garantia de comportamento idêntico para cargas de trabalho específicas.
+    
+    Conclui-se que a abordagem proposta atingiu o objetivo de construir uma visão unificada de instâncias de máquinas virtuais em ambientes multi-cloud e demonstrar como técnicas de aprendizado de máquina podem apoiar sua análise. A integração entre o pipeline de consolidação de dados, a clusterização de perfis técnicos e a modelagem de preços permitiu criar mecanismos capazes de comparar instâncias de diferentes provedores sob uma mesma perspectiva. Os resultados obtidos indicam que essa estratégia é viável para apoiar processos de seleção, análise e recomendação de máquinas virtuais, constituindo uma base sólida para futuras aplicações de apoio à decisão em ambientes multi-cloud.
+    
+    
+    
+    % ==============================================================================
+    % REFERÊNCIAS
+    % ==============================================================================
+    
+    \begin{thebibliography}{99}
+    %% ── Mercado e contexto ───────────────────────────────────────────────────────
+    \bibitem{fortune-cloud-market}
+    FORTUNE BUSINESS INSIGHTS.
+    \textbf{Cloud Computing Market Size, Share \& Industry Analysis}. 2024.
+    Disponível em: \url{https://www.fortunebusinessinsights.com/cloud-computing-market-102697}.
+    Acesso em: 10 mar. 2026.
+    
+    \bibitem{crn-cloud-market-2026}
+    CRN NEWS.
+    \textbf{Cloud Market Share Q1 2026: AWS, Microsoft, Google Battling In AI Era}. 2026.
+    Disponível em: \url{https://www.crn.com/news/cloud/2026/cloud-market-share-q1-2026-aws-microsoft-google-battling-in-ai-era}.
+    Acesso em: 10 mar. 2026.
+    
+    %% ── Cloud computing ──────────────────────────────────────────────────────────
+    \bibitem{mell2011}
+    MELL, P.; GRANCE, T.
+    \textbf{The NIST Definition of Cloud Computing}.
+    National Institute of Standards and Technology, Special Publication 800-145, 2011.
+    DOI: 10.6028/NIST.SP.800-145.
+    
+    \bibitem{elhabbash2018cloudbrokerage}
+    ELHABBASH, A. et al.
+    \textbf{Cloud Brokerage: A Systematic Survey}.
+    arXiv preprint arXiv:1805.09018, 2018.
+    Disponível em: \url{https://arxiv.org/abs/1805.09018}.
+    Acesso em: 6 jun. 2026.
+    
+    \bibitem{dimartino2014interoperability}
+    DI MARTINO, B.
+    \textbf{Applications Portability and Services Interoperability among Multiple Clouds}.
+    IEEE Cloud Computing, v. 1, n. 1, p. 74--81, 2014.
+    
+    %% ── Precificação cloud ───────────────────────────────────────────────────────
+    \bibitem{lizhang2016cloud}
+    LI, Z. et al.
+    \textbf{Cloud Pricing Models: A Survey and Taxonomy}.
+    In: IEEE INTERNATIONAL CONFERENCE ON SERVICES COMPUTING, 2016.
+    \textit{Anais\ldots} IEEE, 2016. p. 50--57.
+    DOI: 10.1109/SCC.2016.16.
+    
+    \bibitem{awspricing}
+    AMAZON WEB SERVICES.
+    \textbf{AWS Pricing --- Amazon EC2 Pricing}. 2024.
+    
+    \bibitem{azurepricing}
+    MICROSOFT AZURE.
+    \textbf{Azure Virtual Machines Pricing}. 2024.
+    
+    \bibitem{gcppricing}
+    GOOGLE CLOUD.
+    \textbf{Google Cloud Compute Engine Pricing}. 2024.
+    
+    %% ── FinOps ───────────────────────────────────────────────────────────────────
+    \bibitem{finops-framework}
+    FINOPS FOUNDATION.
+    \textbf{What is FinOps? The Operating Model for the Cloud}. 2024.
+    
+    \bibitem{finops-focus}
+    FINOPS FOUNDATION.
+    \textbf{FinOps Open Cost and Usage Specification (FOCUS)}. 2024.
+    
+    %% ── Performance e workloads ──────────────────────────────────────────────────
+    \bibitem{ostermann2010performance}
+    OSTERMANN, S. et al.
+    \textbf{A Performance Analysis of EC2 Cloud Computing Services for Scientific Computing}.
+    
+    %% ── Machine Learning ─────────────────────────────────────────────────────────
+    \bibitem{hastie2009elements}
+    HASTIE, T.; TIBSHIRANI, R.; FRIEDMAN, J.
+    \textbf{The Elements of Statistical Learning}.
+    
+    \bibitem{breiman2001random}
+    BREIMAN, L.
+    \textbf{Random Forests}.
+    
+    \bibitem{chen2016xgboost}
+    CHEN, T.; GUESTRIN, C.
+    \textbf{XGBoost: A Scalable Tree Boosting System}.
+    
+    %% ── Clusterização ────────────────────────────────────────────────────────────
+    \bibitem{macqueen1967}
+    MACQUEEN, J.
+    \textbf{Some Methods for Classification and Analysis of Multivariate Observations}.
+    
+    \bibitem{rousseeuw1987silhouettes}
+    ROUSSEEUW, P. J.
+    \textbf{Silhouettes: A Graphical Aid to the Interpretation and Validation of Cluster Analysis}.
+    
+    \bibitem{davies1979cluster}
+    DAVIES, D. L.; BOULDIN, D. W.
+    \textbf{A Cluster Separation Measure}.
+    
+    \bibitem{kaufman1990}
+    KAUFMAN, L.; ROUSSEEUW, P. J.
+    \textbf{Finding Groups in Data: An Introduction to Cluster Analysis}.
+    Hoboken: Wiley, 1990.
+    
+    \bibitem{milligan1985}
+    MILLIGAN, G. W.; COOPER, M. C.
+    \textbf{An Examination of Procedures for Determining the Number of Clusters in a Data Set}.
+    Psychometrika, v. 50, n. 2, p. 159--179, 1985.
+    DOI: 10.1007/BF02294245.
+    
+    \bibitem{halkidi2001}
+    HALKIDI, M.; BATISTAKIS, Y.; VAZIRGIANNIS, M.
+    \textbf{On Clustering Validation Techniques}.
+    Journal of Intelligent Information Systems, v. 17, n. 2--3, p. 107--145, 2001.
+    DOI: 10.1023/A:1012801612483.
+    
+    \bibitem{arbelaitz2013}
+    ARBELAITZ, O. et al.
+    \textbf{An Extensive Comparative Study of Cluster Validity Indices}.
+    Pattern Recognition, v. 46, n. 1, p. 243--256, 2013.
+    DOI: 10.1016/j.patcog.2012.07.021.
+    
+    %% ── Trabalhos relacionados ───────────────────────────────────────────────────
+    \bibitem{li2010cloudcmp}
+    LI, A. et al.
+    \textbf{CloudCmp: Comparing Public Cloud Providers}.
+    
+    \bibitem{infracost}
+    INFRACOST.
+    \textbf{Infracost: Cloud Cost Estimates for Terraform}.
+    
+    \bibitem{cloudorado}
+    CLOUDORADO.
+    \textbf{Cloudorado: Cloud Server Comparison}.
+    
+    \bibitem{goodarzy2020survey}
+    GOODARZY, S. et al.
+    \textbf{Resource Management in Cloud Computing Using Machine Learning: A Survey}.
+    Journal of Network and Computer Applications, v. 151, p. 102490, 2020.
+    
+    \end{thebibliography}
+    
+    % ==============================================================================
+    % APÊNDICES
+    % ==============================================================================
+    
+    \end{document}
+    

@@ -1,0 +1,142 @@
+{
+  "totals": {
+    "rows": 32994,
+    "on_demand": 15794,
+    "by_provider": {
+      "AWS": 6559,
+      "Azure": 9027,
+      "GCP": 208
+    }
+  },
+  "aws": {
+    "on_demand_rows": 6559,
+    "catalog_keys": 6806,
+    "missing_in_api": 0,
+    "price_above_api_min": 0,
+    "price_below_api_min": 0,
+    "spec_vcpu_mismatch": 0,
+    "spec_ram_mismatch": 0,
+    "multi_sku_not_at_min": 0,
+    "samples": {
+      "missing_in_api": [],
+      "price_above_api_min": [],
+      "price_below_api_min": [],
+      "spec_vcpu_mismatch": [],
+      "spec_ram_mismatch": [],
+      "multi_sku_not_at_min": []
+    }
+  },
+  "azure": {
+    "on_demand_rows": 9027,
+    "zero_specs": 0,
+    "price_above_100_usd": 10,
+    "unique_instance_types": 1305,
+    "samples_zero_specs": [],
+    "top_prices": [
+      {
+        "instance_type": "Standard_M416ms_v2",
+        "region": "brazilsouth",
+        "os": "Windows",
+        "vcpus": 416,
+        "ram_gb": 6656.0,
+        "price_per_hour_usd": 212.48
+      },
+      {
+        "instance_type": "Standard_M416ms_v2",
+        "region": "brazilsouth",
+        "os": "Linux",
+        "vcpus": 416,
+        "ram_gb": 6656.0,
+        "price_per_hour_usd": 193.34
+      },
+      {
+        "instance_type": "Standard_M416ms_v2",
+        "region": "westeurope",
+        "os": "Windows",
+        "vcpus": 416,
+        "ram_gb": 6656.0,
+        "price_per_hour_usd": 138.11
+      },
+      {
+        "instance_type": "Standard_M416ms_v2",
+        "region": "westeurope",
+        "os": "Linux",
+        "vcpus": 416,
+        "ram_gb": 6656.0,
+        "price_per_hour_usd": 118.98
+      },
+      {
+        "instance_type": "Standard_M416ms_v2",
+        "region": "westus2",
+        "os": "Windows",
+        "vcpus": 416,
+        "ram_gb": 6656.0,
+        "price_per_hour_usd": 118.29
+      },
+      {
+        "instance_type": "Standard_M416ms_v2",
+        "region": "eastus",
+        "os": "Windows",
+        "vcpus": 416,
+        "ram_gb": 6656.0,
+        "price_per_hour_usd": 118.29
+      },
+      {
+        "instance_type": "Standard_M416s_v2",
+        "region": "brazilsouth",
+        "os": "Windows",
+        "vcpus": 416,
+        "ram_gb": 6656.0,
+        "price_per_hour_usd": 115.82
+      },
+      {
+        "instance_type": "Standard_M416-104s_v2",
+        "region": "brazilsouth",
+        "os": "Windows",
+        "vcpus": 416,
+        "ram_gb": 6656.0,
+        "price_per_hour_usd": 115.82
+      },
+      {
+        "instance_type": "Standard_M416is_v2",
+        "region": "brazilsouth",
+        "os": "Windows",
+        "vcpus": 416,
+        "ram_gb": 6656.0,
+        "price_per_hour_usd": 115.82
+      },
+      {
+        "instance_type": "Standard_M416-208s_v2",
+        "region": "brazilsouth",
+        "os": "Windows",
+        "vcpus": 416,
+        "ram_gb": 6656.0,
+        "price_per_hour_usd": 115.82
+      }
+    ]
+  },
+  "gcp": {
+    "on_demand_rows": 208,
+    "predefined_types": 52,
+    "spec_mismatch": 0,
+    "samples_spec_mismatch": [],
+    "price_range": {
+      "min": 0.0475,
+      "max": 7.23828,
+      "median": 0.340208
+    }
+  },
+  "duplicates_on_demand": 0,
+  "global": {
+    "invalid_price": 0,
+    "invalid_vcpu": 0,
+    "invalid_ram": 0,
+    "on_demand_stats": {
+      "min": 0.0042,
+      "max": 360.98695,
+      "mean": 5.1131,
+      "median": 2.00075,
+      "skew": 12.49
+    }
+  }
+}

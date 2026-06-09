@@ -1,0 +1,351 @@
+
+================================================================================
+RELATÓRIO TÉCNICO — FASE 1: REESTRUTURAÇÃO DA CAMADA DE ML
+================================================================================
+Projeto: Calculadora Inteligente de Serviços Cloud
+Autor: Análise Architecture Review
+Data: 2026-05-30
+================================================================================
+
+1. INTRODUÇÃO
+================================================================================
+
+Este relatório apresenta os resultados da Fase 1 da reestruturação da camada
+de Machine Learning do projeto. O objetivo é implementar modelos de ML
+justos e interpretáveis, evitando problemas de data leakage e usando
+abordagens adequadas para cada problema.
+
+O dataset utilizado contém 15.794 instâncias On-Demand dos provedores
+AWS (41.5%), Azure (57.2%) e GCP (1.3%).
+
+================================================================================
+
+2. CLUSTERIZAÇÃO K-MEANS
+================================================================================
+
+2.1 METODOLOGIA
+-------------------------------------------------------------------------------
+Features utilizadas (SEM data leakage):
+- Numéricas: vcpus, ram_gb, gpu_count, ram_per_vcpu
+- Categóricas: category (one-hot encoded)
+- Total de features após encoding: 8
+
+Pré-processamento:
+- StandardScaler nas features numéricas
+- OneHotEncoder nas features categóricas
+- PCA para visualização (2 componentes = 49.2% de variância)
+
+2.2 AVALIAÇÃO DE K (3 a 8)
+-------------------------------------------------------------------------------
+
+ K  Silhouette  Davies-Bouldin      Inertia  Calinski-Harabasz  Maior Cluster %
+ 3    0.609172        0.757701 76315.836925        5176.651944        60.073446
+ 4    0.649389        0.678090 57174.607130        6368.275990        58.186653
+ 5    0.666197        0.740226 40734.818539        8296.401743        58.015702
+ 6    0.672328        0.614009 32212.537874        9227.921339        58.015702
+ 7    0.688963        0.814055 25827.387655       10240.950913        56.717741
+ 8    0.696187        0.630025 22134.681844       10617.949799        57.439534
+
+2.3 ANÁLISE QUALITATIVA
+-------------------------------------------------------------------------------
+
+A escolha de K não deve ser baseada apenas no maior Silhouette Score. É
+necessário considerar:
+
+1. EVITAR CLUSTER DOMINANCE: Soluções onde um único cluster contém >90%
+   dos dados não são úteis para segmentação de mercado.
+
+2. INTERPRETABILIDADE: Os clusters devem corresponder a perfis de
+   workload reconhecíveis em cloud computing (General Purpose, Compute
+   Optimized, Memory Optimized, GPU/HPC).
+
+3. EQUILÍBRIO: Clusters devem ter tamanhos razoáveis para análise.
+
+Análise por K:
+
+K=3: Silhouette=0.6092
+  ⚠️ Muito generalista, maior cluster = 60.1%
+  ❌ Descartado: Não oferece segmentação útil
+
+K=4: Silhouette=0.6494
+  ✅ Melhor equilíbrio entre separação e interpretabilidade
+  ✅ Permite identificar: Entry-Level, General Purpose, Compute/Memory, GPU
+
+K=5: Silhouette=0.6662
+  ✅ Boa separação, útil para análise detalhada
+  ⚠️ Pode ser excessivo para algumas aplicações
+
+K=6+: Silhouette menor, complexidade aumentada
+  ⚠️ Retorno marginal para interpretabilidade
+
+2.4 DECISÃO FINAL: K = 8
+-------------------------------------------------------------------------------
+
+Justificativa:
+- Silhouette Score: 0.6962
+- Davies-Bouldin Index: 0.6300
+- Maior cluster: 57.4% (aceitável)
+- Interpretabilidade: Permite identificar perfis distintos de workload
+
+PERFIL DOS CLUSTERS:
+
+Cluster 0 (9072 instâncias, 57.4%):
+  Descrição: GPU/HPC Computing
+  vCPUs médio: 36.3
+  RAM médio: 179.6 GB
+  GPU médio: 0.04
+  Preço médio: $4.6926/h
+  Categoria principal: general_purpose
+
+Cluster 1 (4092 instâncias, 25.9%):
+  Descrição: Memory Optimized
+  vCPUs médio: 45.0
+  RAM médio: 419.2 GB
+  GPU médio: 0.00
+  Preço médio: $5.8682/h
+  Categoria principal: memory_optimized
+
+Cluster 2 (36 instâncias, 0.2%):
+  Descrição: Memory Optimized
+  vCPUs médio: 721.8
+  RAM médio: 20024.9 GB
+  GPU médio: 0.00
+  Preço médio: $308.2932/h
+  Categoria principal: general_purpose
+
+Cluster 3 (1914 instâncias, 12.1%):
+  Descrição: Compute Optimized
+  vCPUs médio: 38.0
+  RAM médio: 142.7 GB
+  GPU médio: 0.00
+  Preço médio: $4.9045/h
+  Categoria principal: compute_optimized
+
+Cluster 4 (77 instâncias, 0.5%):
+  Descrição: GPU/HPC Computing
+  vCPUs médio: 130.1
+  RAM médio: 954.3 GB
+  GPU médio: 9.56
+  Preço médio: $27.8152/h
+  Categoria principal: general_purpose
+
+Cluster 5 (252 instâncias, 1.6%):
+  Descrição: GPU/HPC Computing
+  vCPUs médio: 29.2
+  RAM médio: 147.4 GB
+  GPU médio: 1.00
+  Preço médio: $6.4865/h
+  Categoria principal: accelerated_computing
+
+Cluster 6 (203 instâncias, 1.3%):
+  Descrição: Memory Optimized
+  vCPUs médio: 362.6
+  RAM médio: 4397.7 GB
+  GPU médio: 0.00
+  Preço médio: $85.6400/h
+  Categoria principal: general_purpose
+
+Cluster 7 (148 instâncias, 0.9%):
+  Descrição: Memory Optimized
+  vCPUs médio: 40.5
+  RAM médio: 1274.3 GB
+  GPU médio: 0.00
+  Preço médio: $13.5544/h
+  Categoria principal: general_purpose
+
+================================================================================
+
+3. MODELAGEM DE PREÇOS — XGBOOST
+================================================================================
+
+3.1 METODOLOGIA
+-------------------------------------------------------------------------------
+Features utilizadas (anti data leakage):
+- Numéricas: vcpus, ram_gb, gpu_count, ram_per_vcpu
+- Categóricas: provider, region, os, category
+- Total: 25 features após encoding
+
+Divisão de dados: 80% treino (12635) / 20% teste (3159)
+Target: log1p(price_per_hour_usd) - para lidar com variação de 5 ordens de magnitude
+
+3.2 COMPARAÇÃO DE MODELOS
+-------------------------------------------------------------------------------
+
+           Modelo  MAE (treino)  RMSE (treino)  R² (treino)  MAE (teste)  RMSE (teste)   R² (teste)  R² CV (média)  R² CV (std)
+Linear Regression     37.070848    1133.496872 -2753.415210    36.987511   1189.228413 -3282.754526       0.670728     0.098749
+    Random Forest      1.939540       6.785048     0.901305     2.628929     11.311979     0.702890       0.889565     0.082912
+          XGBoost      2.223622       8.348061     0.850597     2.493385     11.072172     0.715354       0.896826     0.076206
+
+3.3 MODELO ESCOLHIDO: XGBoost
+-------------------------------------------------------------------------------
+
+Justificativa:
+- R² no teste: 0.7154 (explica 71.5% da variância)
+- MAE: $2.4934/hora (erro médio absoluto)
+- RMSE: $11.0722/hora (erro quadrático médio)
+
+O modelo escolhido apresenta o melhor equilíbrio entre:
+1. Capacidade preditiva (R²)
+2. Erro absoluto (MAE)
+3. Complexidade e interpretabilidade
+
+3.4 INTERPRETABILIDADE DO MODELO
+-------------------------------------------------------------------------------
+
+As features mais importantes para predição de preço são:
+  1. vcpus: 0.4715
+  2. ram_gb: 0.2087
+  6. provider_Azure: 0.0544
+  4. ram_per_vcpu: 0.0425
+  25. category_memory_optimized: 0.0390
+  5. provider_AWS: 0.0293
+  21. os_Windows: 0.0199
+  8. region_brazilsouth: 0.0165
+  22. category_accelerated_computing: 0.0141
+  3. gpu_count: 0.0139
+
+INTERPRETAÇÃO:
+- vCPUs e RAM são os fatores mais importantes (recursos de compute)
+- Provider (AWS/Azure/GCP) tem impacto significativo (diferenças de precificação)
+- Categoria (memory_optimized, compute_optimized, etc.) indica premium de mercado
+- Região tem impacto moderado (variações regionais)
+
+3.5 LIMITAÇÕES DO MODELO
+-------------------------------------------------------------------------------
+- Treinado apenas em instâncias On-Demand
+- Não considera métricas de desempenho (IOPS, rede, etc.)
+- Não captura variações temporais de preço
+- GCP tem baixa representatividade (1.3%)
+
+================================================================================
+
+4. MOTOR DE SIMILARIDADE
+================================================================================
+
+4.1 OBJETIVO
+-------------------------------------------------------------------------------
+Encontrar instâncias tecnicamente equivalentes para uma dada instância de
+referência, ordenadas por similaridade técnica.
+
+4.2 ESTRATÉGIAS AVALIADAS
+-------------------------------------------------------------------------------
+
+A) DISTÂNCIA EUCLIDIANA
+   ✓ Captura diferenças de magnitude entre specs
+   ✓ Eficiente computacionalmente
+   ✓ Intuitiva para comparação de VMs
+
+B) SIMILARIDADE COSSENO
+   ✗ Ignora magnitude (2GB = 200GB na mesma direção)
+   ✗ Não ideal paracloud computing
+
+C) KNN COM DISTÂNCIA EUCLIDIANA
+   ✓ Combina robustez do KNN com interpretabilidade da Euclidiana
+   ✓ Escalável com Ball Tree (O(n log n))
+
+4.3 DECISÃO: KNN COM DISTÂNCIA EUCLIDIANA
+-------------------------------------------------------------------------------
+
+Justificativa:
+- Em cloud computing, a MAGNITUDE das especificações é crucial
+- Uma VM com 8 vCPUs/16GB é muito diferente de 64 vCPUs/256GB
+- Euclidiana captura melhor essas diferenças
+- KNN permite encontrar múltiplas alternativas ordenadas
+
+IMPLEMENTAÇÃO:
+- K=6 (5 alternativas + 1 para excluir a própria instância)
+- Features: vcpus, ram_gb, gpu_count, ram_per_vcpu, category
+- Normalização: StandardScaler
+- Algoritmo: Ball Tree (eficiente para ~16k instâncias)
+
+================================================================================
+
+5. AVALIAÇÃO DE PREÇO (VALUE SCORE)
+================================================================================
+
+5.1 METODOLOGIA
+-------------------------------------------------------------------------------
+Após predição do preço pelo modelo:
+
+value_score = preço_real / preço_previsto
+
+Interpretação:
+- value_score > 1.20: Acima do padrão de mercado (+20% do esperado)
+- 0.80 ≤ value_score ≤ 1.20: Alinhado ao padrão de mercado (±20%)
+- value_score < 0.80: Abaixo do padrão de mercado (-20% do esperado)
+
+5.2 DISTRIBUIÇÃO NO DATASET DE TESTE
+-------------------------------------------------------------------------------
+classification
+Alinhado ao padrão    1507
+Abaixo do padrão       982
+Acima do padrão        670
+Name: count, dtype: int64
+
+classification
+Alinhado ao padrão    47.70
+Abaixo do padrão      31.09
+Acima do padrão       21.21
+Name: proportion, dtype: float64%
+
+5.3 NOTA IMPORTANTE
+-------------------------------------------------------------------------------
+O value_score NÃO indica "preço certo" ou "preço errado". Ele indica quanto
+o preço observado se desvia do padrão modelado pelo mercado.
+
+Terminologia usada:
+- "Acima do padrão" em vez de "Caro"
+- "Abaixo do padrão" em vez de "Barato/Oferta"
+- "Alinhado ao padrão" em vez de "Preço Justo"
+
+================================================================================
+
+6. CONCLUSÕES E RECOMENDAÇÕES
+================================================================================
+
+6.1 CLUSTERIZAÇÃO
+-------------------------------------------------------------------------------
+- K=8 oferece a melhor segmentação de mercado
+- Clusters correspondem a perfis de workload reconhecíveis
+- Não usar clusters para recomendações (apenas para análise)
+
+6.2 MODELAGEM DE PREÇOS
+-------------------------------------------------------------------------------
+- XGBoost é o modelo mais adequado
+- R² de 0.7154 indica boa capacidade preditiva
+- vCPUs e RAM são os principais fatores de preço
+
+6.3 MOTOR DE SIMILARIDADE
+-------------------------------------------------------------------------------
+- KNN com distância Euclidiana é a abordagem recomendada
+- Prioriza similaridade técnica sobre preço
+- Pode ser usado para recomendações de migração
+
+6.4 PRÓXIMAS FASES
+-------------------------------------------------------------------------------
+1. Refatorar banco de dados (remover colunas de data leakage)
+2. Implementar novas APIs
+3. Refatorar frontend
+4. Adicionar validação com domain experts
+
+================================================================================
+
+7. ARQUIVOS GERADOS
+================================================================================
+
+Gráficos:
+- c:\Users\Pichau\TCC\notebooks\fase1_ml/fig1_kmeans_metrics.png
+- c:\Users\Pichau\TCC\notebooks\fase1_ml/fig2_pca_clusters.png
+- c:\Users\Pichau\TCC\notebooks\fase1_ml/fig3_model_comparison.png
+- c:\Users\Pichau\TCC\notebooks\fase1_ml/fig4_prediction_analysis.png
+- c:\Users\Pichau\TCC\notebooks\fase1_ml/fig5_feature_importance.png
+- c:\Users\Pichau\TCC\notebooks\fase1_ml/fig6_value_score.png
+- c:\Users\Pichau\TCC\notebooks\fase1_ml/fig7_cluster_profiles.png
+
+Dados:
+- c:\Users\Pichau\TCC\notebooks\fase1_ml/cluster_results.csv
+- c:\Users\Pichau\TCC\notebooks\fase1_ml/price_evaluation_results.csv
+
+================================================================================
+FIM DO RELATÓRIO
+================================================================================

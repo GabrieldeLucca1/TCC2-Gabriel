@@ -1,0 +1,356 @@
+{
+  "totals": {
+    "rows": 32994,
+    "on_demand": 15794,
+    "spot": 17200,
+    "by_provider": {
+      "AWS": 13118,
+      "Azure": 19460,
+      "GCP": 416
+    }
+  },
+  "invalid": {
+    "price_per_hour_usd": {
+      "null": 0,
+      "zero": 0,
+      "negative": 0
+    },
+    "vcpus": {
+      "null": 0,
+      "zero": 0,
+      "negative": 0
+    },
+    "ram_gb": {
+      "null": 0,
+      "zero": 0,
+      "negative": 0
+    },
+    "price_per_month_usd": {
+      "null": 0,
+      "zero": 0,
+      "negative": 0
+    }
+  },
+  "duplicates": 0,
+  "duplicate_keys": {},
+  "month_price_mismatch": 0,
+  "cost_per_vcpu_mismatch": 0,
+  "on_demand_stats": {
+    "min": 0.0042,
+    "max": 360.98695,
+    "mean": 5.113145165885779,
+    "median": 2.00075,
+    "p99": 47.46,
+    "p999": 213.70544000000197,
+    "skew": 12.493961503490834
+  },
+  "top10_expensive": [
+    {
+      "provider": "AWS",
+      "instance_type": "u7in-32tb.224xlarge",
+      "region": "us-east-1",
+      "os": "Linux",
+      "vcpus": 896,
+      "ram_gb": 32768.0,
+      "price_per_hour_usd": 360.98695
+    },
+    {
+      "provider": "AWS",
+      "instance_type": "u7in-32tb.224xlarge",
+      "region": "us-east-1",
+      "os": "Windows",
+      "vcpus": 896,
+      "ram_gb": 32768.0,
+      "price_per_hour_usd": 360.98695
+    },
+    {
+      "provider": "AWS",
+      "instance_type": "u7in-32tb.224xlarge",
+      "region": "us-west-2",
+      "os": "Windows",
+      "vcpus": 896,
+      "ram_gb": 32768.0,
+      "price_per_hour_usd": 360.98695
+    },
+    {
+      "provider": "AWS",
+      "instance_type": "u7in-32tb.224xlarge",
+      "region": "us-west-2",
+      "os": "Linux",
+      "vcpus": 896,
+      "ram_gb": 32768.0,
+      "price_per_hour_usd": 360.98695
+    },
+    {
+      "provider": "AWS",
+      "instance_type": "u7in-24tb.224xlarge",
+      "region": "us-east-1",
+      "os": "Windows",
+      "vcpus": 896,
+      "ram_gb": 24576.0,
+      "price_per_hour_usd": 270.73128
+    },
+    {
+      "provider": "AWS",
+      "instance_type": "u7in-24tb.224xlarge",
+      "region": "us-west-2",
+      "os": "Windows",
+      "vcpus": 896,
+      "ram_gb": 24576.0,
+      "price_per_hour_usd": 270.73128
+    },
+    {
+      "provider": "AWS",
+      "instance_type": "u7in-24tb.224xlarge",
+      "region": "us-west-2",
+      "os": "Linux",
+      "vcpus": 896,
+      "ram_gb": 24576.0,
+      "price_per_hour_usd": 270.73128
+    },
+    {
+      "provider": "AWS",
+      "instance_type": "u7in-24tb.224xlarge",
+      "region": "us-east-1",
+      "os": "Linux",
+      "vcpus": 896,
+      "ram_gb": 24576.0,
+      "price_per_hour_usd": 270.73128
+    },
+    {
+      "provider": "AWS",
+      "instance_type": "u-18tb1.112xlarge",
+      "region": "sa-east-1",
+      "os": "Linux",
+      "vcpus": 448,
+      "ram_gb": 18432.0,
+      "price_per_hour_usd": 261.3
+    },
+    {
+      "provider": "AWS",
+      "instance_type": "u-18tb1.112xlarge",
+      "region": "sa-east-1",
+      "os": "Windows",
+      "vcpus": 448,
+      "ram_gb": 18432.0,
+      "price_per_hour_usd": 261.3
+    }
+  ],
+  "aws_linux_gt_windows": [
+    {
+      "instance": "p5.4xlarge",
+      "region": "sa-east-1",
+      "linux": 11.5584,
+      "windows": 0.736,
+      "ratio": 15.7
+    },
+    {
+      "instance": "p5.4xlarge",
+      "region": "us-east-1",
+      "linux": 6.88,
+      "windows": 0.736,
+      "ratio": 9.35
+    },
+    {
+      "instance": "p5.4xlarge",
+      "region": "us-west-2",
+      "linux": 6.88,
+      "windows": 0.736,
+      "ratio": 9.35
+    }
+  ],
+  "spot_ratio": {
+    "count": 15794,
+    "min_ratio": 0.004485049833887042,
+    "max_ratio": 5.396574538469746,
+    "mean_ratio": 0.4159500232592584
+  },
+  "spot_ratio_outliers": 2740,
+  "spot_outlier_samples": [
+    {
+      "provider": "Azure",
+      "instance_type": "Standard_B32ls_v2",
+      "region": "brazilsouth",
+      "ratio": 0.9
+    },
+    {
+      "provider": "Azure",
+      "instance_type": "Standard_B8als_v2",
+      "region": "westeurope",
+      "ratio": 0.8999999999999998
+    },
+    {
+      "provider": "Azure",
+      "instance_type": "Standard_B8ps_v2",
+      "region": "westus2",
+      "ratio": 0.7911764705882354
+    },
+    {
+      "provider": "Azure",
+      "instance_type": "Standard_B32as_v2",
+      "region": "brazilsouth",
+      "ratio": 0.8999999999999999
+    },
+    {
+      "provider": "Azure",
+      "instance_type": "Standard_B16as_v2",
+      "region": "westeurope",
+      "ratio": 0.9
+    }
+  ],
+  "spec_issues": {
+    "vcpus_zero": 0,
+    "ram_zero": 0,
+    "price_per_vcpu_outliers": 0
+  },
+  "azure_parse_fail": 4,
+  "regional_spread_gt50pct": 2260,
+  "regional_spread_top10": [
+    {
+      "provider": "Azure",
+      "instance": "Standard_D16as_v5",
+      "os": "Linux",
+      "min": 0.688,
+      "max": 1.84,
+      "spread_pct": 167.4,
+      "regions": 4
+    },
+    {
+      "provider": "Azure",
+      "instance": "Standard_D2as_v5",
+      "os": "Linux",
+      "min": 0.086,
+      "max": 0.23,
+      "spread_pct": 167.4,
+      "regions": 4
+    },
+    {
+      "provider": "Azure",
+      "instance": "Standard_D32as_v5",
+      "os": "Linux",
+      "min": 1.376,
+      "max": 3.68,
+      "spread_pct": 167.4,
+      "regions": 4
+    },
+    {
+      "provider": "Azure",
+      "instance": "Standard_D48as_v5",
+      "os": "Linux",
+      "min": 2.064,
+      "max": 5.52,
+      "spread_pct": 167.4,
+      "regions": 4
+    },
+    {
+      "provider": "Azure",
+      "instance": "Standard_D8as_v5",
+      "os": "Linux",
+      "min": 0.344,
+      "max": 0.92,
+      "spread_pct": 167.4,
+      "regions": 4
+    },
+    {
+      "provider": "Azure",
+      "instance": "Standard_B2ts_v2",
+      "os": "Linux",
+      "min": 0.0104,
+      "max": 0.026,
+      "spread_pct": 150.0,
+      "regions": 4
+    },
+    {
+      "provider": "Azure",
+      "instance": "Standard_D32ads_v5",
+      "os": "Linux",
+      "min": 1.648,
+      "max": 4.112,
+      "spread_pct": 149.5,
+      "regions": 4
+    },
+    {
+      "provider": "Azure",
+      "instance": "Standard_D4ads_v5",
+      "os": "Linux",
+      "min": 0.206,
+      "max": 0.514,
+      "spread_pct": 149.5,
+      "regions": 4
+    },
+    {
+      "provider": "GCP",
+      "instance": "n2-highmem-16",
+      "os": "Linux",
+      "min": 1.100518,
+      "max": 2.692624,
+      "spread_pct": 144.7,
+      "regions": 4
+    },
+    {
+      "provider": "GCP",
+      "instance": "n2-highmem-2",
+      "os": "Linux",
+      "min": 0.137565,
+      "max": 0.336578,
+      "spread_pct": 144.7,
+      "regions": 4
+    }
+  ],
+  "cross_provider_spec_buckets_high_ratio": [
+    {
+      "vcpus": 4,
+      "ram": 32,
+      "min": 0.166,
+      "max": 6.16,
+      "ratio": 37.1,
+      "n": 683
+    },
+    {
+      "vcpus": 12,
+      "ram": 96,
+      "min": 0.499,
+      "max": 12.792,
+      "ratio": 25.6,
+      "n": 89
+    }
+  ],
+  "aws_api": {
+    "rows_checked": 6559,
+    "missing_in_api": 0,
+    "price_mismatch": 3,
+    "mismatch_samples": [
+      {
+        "key": [
+          "p5.4xlarge",
+          "us-east-1",
+          "Windows"
+        ],
+        "csv": 0.736,
+        "api": 6.88,
+        "diff": -6.144
+      },
+      {
+        "key": [
+          "p5.4xlarge",
+          "us-west-2",
+          "Windows"
+        ],
+        "csv": 0.736,
+        "api": 6.88,
+        "diff": -6.144
+      },
+      {
+        "key": [
+          "p5.4xlarge",
+          "sa-east-1",
+          "Windows"
+        ],
+        "csv": 0.736,
+        "api": 11.5584,
+        "diff": -10.8224
+      }
+    ]
+  },
+  "gcp_spec_mismatch": 0
+}
